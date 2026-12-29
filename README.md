@@ -1,12 +1,30 @@
-# Destrava
+<h1 align="center">Destrava</h1>
 
-**Seu PC pode render mais nos jogos.** O Destrava descobre qual é a sua placa de vídeo, NVIDIA ou Radeon, mostra o que está mal configurado e ajusta o driver e o Windows com um clique. É grátis, em português do Brasil, e desfaz tudo se você não gostar.
+<p align="center"><a href="../../releases/latest/download/Destrava.exe"><img src="docs/img/capa-pt.png" alt="Destrava: seu PC pode render mais nos jogos" width="100%"></a></p>
 
-[**⬇ Baixar o Destrava.exe**](../../releases/latest/download/Destrava.exe) para Windows 10 e 11, 64 bits. Não precisa instalar.
+<p align="center"><a href="../../releases/latest/download/Destrava.exe"><img src="docs/img/baixar-pt.png" alt="Baixar o Destrava.exe grátis" width="460"></a></p>
 
-*English: [README.en.md](README.en.md)*
+<p align="center">
+  <img src="https://img.shields.io/github/v/release/guilhermerodrigodesene-netizen/destrava?label=vers%C3%A3o&color=ff7a1a&style=for-the-badge" alt="Versão atual">
+  <img src="https://img.shields.io/badge/GeForce_e_Radeon-29b6ff?style=for-the-badge" alt="GeForce e Radeon">
+  <img src="https://img.shields.io/badge/6_idiomas-ff5ca8?style=for-the-badge" alt="6 idiomas">
+  <img src="https://img.shields.io/badge/c%C3%B3digo_aberto-3ddc97?style=for-the-badge" alt="Código aberto">
+</p>
 
-![Tela inicial do Destrava com uma GeForce RTX 4070](docs/img/geforce.png)
+<p align="center"><b>Português do Brasil</b> | <a href="README.en.md">English</a></p>
+
+<p align="center"><img src="docs/img/demo-pt.gif" alt="O programa em ação: escolhe o modo, mostra os ajustes, otimiza e faz o raio-X do PC" width="100%"></p>
+<p align="center"><sub>O programa em ação, com um PC de exemplo.</sub></p>
+
+## Em 10 segundos
+
+| Você tem este problema? | O Destrava resolve assim |
+| --- | --- |
+| **Monitor rápido que parece lento** | Descobre se ele está preso em 60 Hz e sobe para o máximo. |
+| **Painel da placa cheio de opção estranha** | Preenche por você e explica cada escolha. |
+| **Jogo com quedas de FPS** | Mostra qual programa está pesando e fecha ali mesmo. |
+| **PC bom que não rende** | Faz um raio-X de cabo, encaixe, BIOS, memória e disco. |
+| **Medo de estragar alguma coisa** | Guarda tudo antes e desfaz quando você quiser. |
 
 ## O que ele faz
 
@@ -14,7 +32,7 @@
 
 GeForce ou Radeon, o programa identifica sozinho e abre os ajustes certos para ela. Na mesma tela aparecem driver, monitor, processador, memória e tipo de RAM.
 
-![O mesmo programa com uma Radeon RX 7800 XT](docs/img/radeon.png)
+![O programa com uma Radeon RX 7800 XT](docs/img/radeon.png)
 
 Você só escolhe como joga:
 

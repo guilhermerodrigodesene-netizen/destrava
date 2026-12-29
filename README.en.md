@@ -1,14 +1,22 @@
-# Destrava
+<h1 align="center">Destrava</h1>
 
-**Your PC may have more to give.** Destrava finds out which graphics card you have, NVIDIA or Radeon, shows what is badly configured and adjusts the driver and Windows in one click. It's free, and it undoes everything if you don't like the result.
+<p align="center"><a href="../../releases/latest/download/Destrava.exe"><img src="docs/img/capa-en.png" alt="Destrava: your PC can run games better" width="100%"></a></p>
 
-[**⬇ Download Destrava.exe**](../../releases/latest/download/Destrava.exe) for Windows 10 and 11, 64-bit. No installation.
+<p align="center"><a href="../../releases/latest/download/Destrava.exe"><img src="docs/img/baixar-en.png" alt="Download Destrava.exe free" width="460"></a></p>
 
-*Português do Brasil, the official language: [README.md](README.md)*
+<p align="center">
+  <img src="https://img.shields.io/github/v/release/guilhermerodrigodesene-netizen/destrava?label=version&color=ff7a1a&style=for-the-badge" alt="Current version">
+  <img src="https://img.shields.io/badge/GeForce_and_Radeon-29b6ff?style=for-the-badge" alt="GeForce and Radeon">
+  <img src="https://img.shields.io/badge/6_languages-ff5ca8?style=for-the-badge" alt="6 languages">
+  <img src="https://img.shields.io/badge/open_source-3ddc97?style=for-the-badge" alt="Open source">
+</p>
 
-The program opens in Brazilian Portuguese. Pick English, Spanish, French, German or Italian at the top right.
+<p align="center"><a href="README.md">Português do Brasil</a> | <b>English</b></p>
 
-![Destrava in six languages](docs/img/idiomas.png)
+<p align="center"><img src="docs/img/demo-en.gif" alt="The program in action: picks a mode, shows the settings, optimizes and X-rays the PC" width="100%"></p>
+<p align="center"><sub>The program in action, on a sample PC.</sub></p>
+
+Destrava opens in Brazilian Portuguese. Pick English, Spanish, French, German or Italian at the top right.
 
 ## What it does
 
@@ -20,6 +28,8 @@ The program opens in Brazilian Portuguese. Pick English, Spanish, French, German
 - **Advanced:** turns off services, startup programs and background features. What you already did shows as checked.
 - **Undo:** saves how everything was and restores one item or all.
 - **Updates:** finds, checks and installs new versions by itself.
+
+![Destrava in six languages](docs/img/idiomas.png)
 
 ## If Windows warns you
 
