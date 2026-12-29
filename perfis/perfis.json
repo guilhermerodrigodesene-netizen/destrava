@@ -1,0 +1,140 @@
+{
+  "esquema": 1,
+  "versao": "2026.12.29",
+  "drivers": {
+    "nvidia": {
+      "ultimo": "621.47",
+      "data": "2026-12-01",
+      "avisos": [
+        {
+          "de": "621.01",
+          "ate": "621.47",
+          "texto": "Há relatos de tela preta e travamentos nesta família de drivers, principalmente em jogos da Unreal Engine 5. Se o seu PC está estável, não precisa mexer.",
+          "sugestao": "617.42",
+          "fonte": "https://www.notebookcheck.net/Nvidia-s-latest-GeForce-driver-triggers-black-screens-crashes-and-stutters-on-flagship-RTX-GPUs-in-Unreal-Engine-5-titles.1471375.0.html"
+        }
+      ]
+    },
+    "amd": {
+      "ultimo": "26.12.1",
+      "data": "2026-12-16",
+      "avisos": []
+    }
+  },
+  "modos": {
+    "competitivo": {
+      "nvidia": {
+        "latencia": "ligada",
+        "energia": "normal",
+        "textura": "alto_desempenho",
+        "vsync": "auto",
+        "limite_fps": "auto",
+        "cache_disco": "ilimitado",
+        "dlss": "melhor",
+        "mov_suave": "desligado",
+        "forcados": "jogo",
+        "filtros_rtx": "desligado"
+      },
+      "amd": {
+        "chill": "desligado",
+        "antilag": "ligado",
+        "boost": "desligado",
+        "enhanced_sync": "desligado",
+        "rsr": "desligado",
+        "fsr": "ligado",
+        "afmf": "desligado",
+        "mlaa": "desligado",
+        "anisotropico": "jogo",
+        "tesselacao": "amd",
+        "vsync": "auto",
+        "limite_fps": "auto",
+        "fsr_quadros": "ligado",
+        "suavizacao": "jogo"
+      },
+      "windows": {
+        "modo_jogo": "ligado",
+        "gravacao": "desligado",
+        "hags": "ligado",
+        "janela": "ligado",
+        "frequencia_tela": "maxima",
+        "energia": "desempenho"
+      }
+    },
+    "equilibrado": {
+      "nvidia": {
+        "latencia": "ligada",
+        "energia": "normal",
+        "textura": "qualidade",
+        "vsync": "auto",
+        "limite_fps": "auto",
+        "cache_disco": "ilimitado",
+        "dlss": "melhor",
+        "mov_suave": "desligado",
+        "forcados": "jogo",
+        "filtros_rtx": "desligado"
+      },
+      "amd": {
+        "chill": "desligado",
+        "antilag": "desligado",
+        "boost": "desligado",
+        "enhanced_sync": "desligado",
+        "rsr": "desligado",
+        "fsr": "ligado",
+        "mlaa": "desligado",
+        "anisotropico": "jogo",
+        "tesselacao": "amd",
+        "vsync": "auto",
+        "limite_fps": "auto",
+        "fsr_quadros": "ligado",
+        "suavizacao": "jogo"
+      },
+      "windows": {
+        "modo_jogo": "ligado",
+        "gravacao": "desligado",
+        "hags": "ligado",
+        "janela": "ligado",
+        "frequencia_tela": "maxima",
+        "energia": "desempenho"
+      }
+    },
+    "qualidade": {
+      "nvidia": {
+        "latencia": "ligada",
+        "energia": "normal",
+        "textura": "alta_qualidade",
+        "vsync": "auto",
+        "limite_fps": "auto",
+        "cache_disco": "ilimitado",
+        "dlss": "melhor",
+        "mov_suave": "desligado",
+        "forcados": "jogo"
+      },
+      "amd": {
+        "chill": "desligado",
+        "antilag": "desligado",
+        "boost": "desligado",
+        "enhanced_sync": "desligado",
+        "rsr": "desligado",
+        "fsr": "ligado",
+        "mlaa": "desligado",
+        "anisotropico": "jogo",
+        "tesselacao": "amd",
+        "vsync": "auto",
+        "limite_fps": "auto",
+        "fsr_quadros": "ligado",
+        "suavizacao": "jogo"
+      },
+      "windows": {
+        "modo_jogo": "ligado",
+        "hags": "ligado",
+        "janela": "ligado",
+        "frequencia_tela": "maxima"
+      }
+    }
+  },
+  "banner": {
+    "texto": "Games, filmes, séries, esports e promoções. Sem frescura.",
+    "botao": "Abrir o Nerd Raiz",
+    "link": "https://nerdraiz.com.br"
+  }
+}

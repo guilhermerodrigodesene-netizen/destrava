@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; font-src data:">
+<title>Destrava</title>
+<style>
+@font-face{font-family:Russo;src:url(fontes/russo.woff2) format('woff2')}
+@font-face{font-family:Sora;src:url(fontes/sora.woff2) format('woff2');font-weight:100 800}
+:root{--fundo:#0b0f24;--painel:#141a3a;--alto:#1c2450;--linha:#2a3468;--gelo:#eef2ff;--nevoa:#a3aedb;--azul:#29b6ff;--laranja:#ff7a1a;--rosa:#ff5ca8;--ok:#3ddc97;--alerta:#ffc83d;--erro:#ff6b81;--cor:var(--azul)}
+body[data-modo=competitivo]{--cor:var(--laranja)}
+body[data-modo=qualidade]{--cor:var(--rosa)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--fundo);color:var(--gelo);font:400 14px/1.5 Sora,'Segoe UI',sans-serif;display:grid;grid-template-columns:248px minmax(0,1fr);overflow:hidden;user-select:none;cursor:default}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--gelo);outline-offset:2px}
+h1,h2,.marca,.valor{font-family:Russo,Sora,sans-serif;font-weight:400}
+
+/* trilho */
+.trilho{background:#080b1b;display:flex;flex-direction:column;padding:26px 0 0;min-height:0;border-right:1px solid #1a2146}
+.marca{font-size:31px;line-height:1;padding:0 24px 28px;display:flex;align-items:center;gap:11px}
+.marca svg{width:31px;height:31px;flex:none}
+nav{display:grid;gap:3px}
+nav button{display:flex;align-items:center;gap:13px;padding:12px 24px;text-align:left;color:var(--nevoa);font-weight:500;font-size:15px;position:relative;transition:color .15s,background .15s}
+nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+nav button:hover{color:var(--gelo)}
+nav button[aria-current=page]{color:var(--gelo);background:linear-gradient(90deg,var(--alto),transparent)}
+nav button[aria-current=page]::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--cor);transition:background .3s}
+nav .novo:not(:empty){background:var(--laranja);color:#1c0b00;padding:1px 8px}
+nav .conta{margin-left:auto;font-size:12px;font-weight:600;color:var(--nevoa)}
+
+/* banner Nerd Raiz */
+.banner{margin-top:auto;position:relative;display:block;width:100%;padding:0 20px 20px;text-align:center;background:radial-gradient(120px 90px at 24% 34%,#ff7a1a66,transparent),radial-gradient(130px 100px at 78% 30%,#29b6ff66,transparent),linear-gradient(#080b1b,#10183c);overflow:hidden}
+.banner img{display:block;width:208px;margin:0 auto;transition:transform .25s cubic-bezier(.2,1.4,.4,1);filter:drop-shadow(0 10px 18px #0009)}
+.banner:hover img,.banner:focus-visible img{transform:scale(1.045) rotate(-1.2deg)}
+.banner p{font-size:12.5px;line-height:1.45;color:#ccd5fa;margin:9px 0 13px}
+.banner span{display:block;background:linear-gradient(100deg,#ff7a1a,#ff9a2e);color:#1c0b00;font-weight:700;font-size:14px;padding:10px 8px;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.banner:hover span{background:linear-gradient(100deg,#ff8f3a,#ffb052)}
+@media(max-height:690px){.banner p{display:none}.banner img{width:150px;margin-bottom:9px}}
+
+/* palco */
+main{min-width:0;min-height:0;display:flex;flex-direction:column}
+.aba{flex:1;min-height:0;overflow:hidden auto;padding:0 36px 34px;scrollbar-width:thin;scrollbar-color:#35417f transparent}
+.aba[hidden]{display:none}
+.miolo{max-width:1040px;margin:0 auto}
+
+.heroi{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,440px);gap:10px;align-items:center;min-height:262px;padding-top:10px}
+.heroi::before{content:'';position:absolute;inset:-10px -200px 0 30%;background:radial-gradient(closest-side at 58% 52%,color-mix(in srgb,var(--cor) 34%,transparent),transparent);transition:background .4s;pointer-events:none}
+.heroi>*{position:relative}
+.heroi h1{font-size:clamp(27px,3.5vw,40px);line-height:1.1;text-wrap:balance}
+.ficha{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin-top:17px;font-size:13.5px}
+.ficha{line-height:1.4}.ficha dt{color:var(--nevoa)}.ficha dd{font-weight:500}
+.gpu{width:100%;overflow:visible;filter:drop-shadow(0 24px 24px #0008)}
+.gpu .pas{transform-box:fill-box;transform-origin:center}
+.gpu .luz{fill:var(--cor);transition:fill .4s}
+.gpu .aro{stroke:var(--cor);transition:stroke .4s}
+.girando .pas{animation:gira .55s linear infinite}
+.parando .pas{animation:gira 1.5s cubic-bezier(.1,.7,.2,1) 1}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+.recado{display:flex;gap:14px;align-items:center;padding:13px 17px;margin:6px 0 4px;background:#33290f;border-left:4px solid var(--alerta);font-size:13.5px}
+.recado.nova{background:#0f2b47;border-color:var(--azul)}
+.recado b{font-weight:650}
+.recado div{flex:1}
+.liso{padding:8px 14px;background:#ffffff14;font-weight:600;font-size:13px;white-space:nowrap}
+.liso:hover{background:#ffffff26}
+.liso:disabled{opacity:.5;cursor:default}
+
+h2{font-size:20px;line-height:1.2;margin:30px 0 12px}
+.modos{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.modo{--c:var(--azul);text-align:left;display:flex;flex-direction:column;padding:18px 18px 17px;background:var(--painel);position:relative;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 20px,100% 100%,20px 100%,0 calc(100% - 20px));transition:background .2s,color .2s}
+.modo[data-modo=competitivo]{--c:var(--laranja)}.modo[data-modo=qualidade]{--c:var(--rosa)}
+.modo strong{font:400 21px/1.15 Russo,Sora,sans-serif;display:block;color:var(--c);transition:color .2s}
+.modo span{display:block;color:var(--nevoa);font-size:13px;margin-top:6px;line-height:1.45;transition:color .2s}
+.modo:hover{background:var(--alto)}
+.modo[aria-checked=true]{background:var(--c);color:#0b0f24}
+.modo[aria-checked=true] strong,.modo[aria-checked=true] span{color:#0b0f24}
+.modo:focus-visible{outline:0;box-shadow:inset 0 0 0 3px var(--gelo)}
+
+.chave{display:flex;align-items:center;gap:13px;margin-top:14px;padding:12px 2px;cursor:pointer;width:fit-content}
+.chave input{position:absolute;opacity:0}
+.chave i{width:44px;height:24px;background:#303b76;border-radius:12px;position:relative;flex:none;transition:background .2s}
+.chave i::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;left:3px;top:3px;background:#fff;transition:transform .2s}
+.chave input:checked+i{background:var(--cor)}
+.chave input:checked+i::after{transform:translateX(20px)}
+.chave input:focus-visible+i{outline:2px solid #fff;outline-offset:2px}
+.chave small{display:block;color:var(--nevoa);font-size:12.5px}
+
+.lista{border-top:1px solid var(--linha)}
+.linha{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(170px,auto);gap:15px;align-items:center;padding:13px 6px;border-bottom:1px solid var(--linha);cursor:pointer;transition:background .15s}
+.linha:hover{background:#ffffff08}
+.linha.certa,.linha.travada{cursor:default}
+.linha h3{font-size:14.5px;font-weight:600;line-height:1.35}
+.linha p{color:var(--nevoa);font-size:12.8px;line-height:1.45;max-width:66ch}
+.linha .aviso{color:var(--alerta);margin-top:2px}
+.linha .falhou{color:var(--erro);margin-top:2px}
+.linha input{appearance:none;width:24px;height:24px;border:2px solid #56639f;cursor:pointer;background:center/16px no-repeat;transition:background-color .15s,border-color .15s}
+.linha input:checked{background-color:var(--cor);border-color:var(--cor);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%230b0f24' stroke-width='3'%3E%3Cpath d='M2.5 8.5l3.6 3.6 7.4-8'/%3E%3C/svg%3E")}
+.linha.certa input,.avancada .linha input:checked{background-color:var(--ok);border-color:var(--ok);opacity:1}
+.linha.travada input{opacity:.35;cursor:not-allowed}
+.linha.certa input{cursor:default}
+.lado{text-align:right;font-size:13px;line-height:1.4}
+.lado s{color:#8591c4;text-decoration-color:#8591c4}
+.lado b{display:block;font-weight:650;color:var(--cor);transition:color .3s}
+.certa .lado b{color:var(--ok)}
+.ganho{font-size:12.5px;color:var(--nevoa);display:inline-flex;align-items:center;gap:8px;justify-content:flex-end}
+.ganho svg{width:27px;height:14px}
+.ganho rect{fill:#34407c}.ganho rect.on{fill:var(--azul)}
+.trabalhando{opacity:.55;pointer-events:none}
+
+.pesos{background:var(--painel);padding:16px 18px;display:grid;gap:11px}
+.pesos .cab{display:flex;align-items:center;gap:16px}
+.pesos .cab p{flex:1;color:var(--nevoa);font-size:13px;max-width:70ch}
+.peso{display:grid;grid-template-columns:minmax(110px,190px) 1fr 62px 72px;gap:14px;align-items:center;font-size:13px}
+.peso span:first-child{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.peso div{height:9px;background:#0b0f24}.peso div i{display:block;height:100%;background:var(--laranja);min-width:2px}
+.peso span:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+.peso span:last-child{color:var(--nevoa)}
+
+.barra{display:flex;align-items:center;gap:20px;padding:15px 36px;background:#10163a;border-top:1px solid var(--linha)}
+.barra p{flex:1;font-size:13.5px;color:var(--nevoa);line-height:1.45}.barra p b{color:var(--gelo);font-weight:650;font-size:15px;display:block}
+.partida{font:400 19px/1 Russo,Sora,sans-serif;color:#0b0f24;background:var(--cor);padding:18px 34px;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);transition:background .3s,filter .15s}
+.partida:hover{filter:brightness(1.12)}
+.partida:active{transform:translateY(1px)}
+.partida:disabled{background:#2b356d;color:#8d99cd;cursor:default;filter:none}
+.partida:focus-visible{outline:0;box-shadow:inset 0 0 0 3px #fff}
+
+.topo{padding:34px 0 2px;display:flex;gap:24px;align-items:end}
+.topo h1{font-size:34px;line-height:1.1}
+.topo p{color:var(--nevoa);max-width:64ch;margin-top:8px}
+.topo>div{flex:1}
+.placar{text-align:right;color:var(--nevoa);font-size:13px;flex:none!important}
+.placar .valor{font-size:34px;line-height:1;color:var(--ok);display:block}
+.vazio{padding:46px 0;color:var(--nevoa);max-width:52ch}
+.vazio b{display:block;color:var(--gelo);font-size:17px;margin-bottom:5px}
+.texto p{max-width:70ch;color:#cbd4f8;margin-bottom:10px}
+.texto dl{display:grid;grid-template-columns:minmax(190px,auto) 1fr;border-top:1px solid var(--linha)}
+.texto dt,.texto dd{padding:12px 0;border-bottom:1px solid var(--linha)}
+.texto dt{font-weight:600;padding-right:22px}.texto dd{color:var(--nevoa)}
+
+dialog{margin:auto;border:0;padding:28px 30px 24px;max-width:470px;background:var(--alto);color:var(--gelo);clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,24px 100%,0 calc(100% - 24px))}
+dialog::backdrop{background:#050716cc}
+dialog h2{margin:0 0 9px;font-size:23px}
+dialog p{color:#cbd4f8}
+dialog footer{display:flex;gap:12px;justify-content:flex-end;margin-top:22px}
+.forte{padding:11px 20px;background:var(--cor);color:#0b0f24;font-weight:700}
+.forte:hover{filter:brightness(1.1)}
+.neutro{padding:11px 18px;font-weight:600;background:#ffffff14}.neutro:hover{background:#ffffff26}
+#aviso{position:fixed;left:calc(50% + 124px);bottom:98px;transform:translate(-50%,16px);background:var(--gelo);color:#0b0f24;font-weight:600;padding:12px 20px;max-width:560px;opacity:0;pointer-events:none;transition:.22s}
+#aviso.ver{opacity:1;transform:translate(-50%,0)}
+#aviso.ruim{background:var(--erro)}
+@media(max-width:1060px){.heroi{grid-template-columns:minmax(0,1fr) 320px}.aba{padding-inline:24px}.barra{padding-inline:24px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-modo="equilibrado">
+<aside class="trilho">
+  <div class="marca"><svg viewBox="0 0 32 32"><path fill="#ff7a1a" d="M3 0h26l3 3v17L20 32H3l-3-3V3z"/><path fill="#0b0f24" d="M18.5 4 7 18h7l-2 10 12.500-15H17z"/></svg>Destrava</div>
+  <nav>
+    <button data-aba="otimizar" aria-current="page"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>Otimizar</button>
+    <button data-aba="avancado"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h2M12 17h8"/><circle cx="16" cy="7" r="2.600"/><circle cx="9" cy="17" r="2.600"/></svg>Avançado<span class="conta" id="contaAv"></span></button>
+    <button data-aba="desfazer"><svg viewBox="0 0 24 24"><path d="M4 9h10a6 6 0 0 1 0 12H8M4 9l5-5M4 9l5 5"/></svg>Desfazer<span class="conta" id="contaDf"></span></button>
+    <button data-aba="sobre"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.500"/><path d="M12 11v6M12 7.500v.1"/></svg>Como funciona</button>
+    <button data-aba="atualizacoes"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.500-4L3 9.500M3 4v5.500h5.500M4 13a8 8 0 0 0 14.500 4l2.500-2.500M21 20v-5.500h-5.500"/></svg>Atualizações<span class="conta novo" id="contaAt"></span></button>
+  </nav>
+  <button class="banner" id="banner" aria-label="Abrir o site Nerd Raiz"><img src="nerdraiz.webp" alt="Nerd Raiz"><p></p><span></span></button>
+</aside>
+<main>
+  <section class="aba" id="otimizar"><div class="miolo">
+    <div class="heroi">
+      <div><h1 id="nome">Procurando sua placa</h1><dl class="ficha" id="ficha"></dl></div>
+      <svg class="gpu girando" id="gpu" viewBox="0 0 440 230" aria-hidden="true">
+        <defs>
+          <linearGradient id="capa" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#48548f"/><stop offset=".45" stop-color="#232c5c"/><stop offset="1" stop-color="#141a3c"/></linearGradient>
+          <linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c9d2f3"/><stop offset="1" stop-color="#7f8abb"/></linearGradient>
+          <radialGradient id="poco"><stop offset=".25" stop-color="#1a2149"/><stop offset="1" stop-color="#070a1a"/></radialGradient>
+        </defs>
+        <path d="M22 26h10v176H22z" fill="url(#metal)"/><path d="M14 20h18v9H14z" fill="url(#metal)"/>
+        <path d="M24 50h6v26h-6zM24 86h6v26h-6zM24 122h6v26h-6z" fill="#2a3260"/>
+        <path d="M78 186h196v17H78z" fill="#1a5a46"/><path d="M86 192h70v13H86zM162 192h104v13H162z" fill="#d9a441"/>
+        <path d="M32 62 58 34h300l20 14h40l14 16v104l-22 20H54l-22-20z" fill="url(#capa)"/>
+        <path d="M58 34h300l20 14h40l14 16H372l-22-14H72L46 78l-14-16z" fill="#6d7bbd" opacity=".55"/>
+        <path d="M54 188h356l22-20-8-5-20 15H60l-21-17-7 7z" fill="#0a0e22"/>
+        <path class="luz" d="M74 41h180l7 6H68z"/><path class="luz" d="M392 72h28v6h-34zM386 84h34v6h-40z" opacity=".85"/>
+        <g id="ventoinhas"></g>
+        <path d="M386 26h30v14h-30z" fill="#05070f"/><path d="M390 30h4v6h-4zM398 30h4v6h-4zM406 30h4v6h-4z" fill="#d9a441"/>
+      </svg>
+    </div>
+    <div id="recados"></div>
+    <h2 id="tm">Como você joga?</h2>
+    <div class="modos" role="radiogroup" aria-labelledby="tm">
+      <button class="modo" role="radio" data-modo="competitivo"><strong>Competitivo</strong><span>Mira e reação primeiro. Menor atraso e mais FPS, com um pouco menos de nitidez.</span></button>
+      <button class="modo" role="radio" data-modo="equilibrado"><strong>Equilibrado</strong><span>Serve para quase tudo. Jogo fluido sem mexer na imagem.</span></button>
+      <button class="modo" role="radio" data-modo="qualidade"><strong>Qualidade</strong><span>Para jogos de história. Imagem mais nítida nas texturas.</span></button>
+    </div>
+    <label class="chave"><input type="checkbox" id="vrr"><i></i><span id="vrrTexto"></span></label>
+    <div id="passos"></div>
+    <h2>O que está pesando agora</h2>
+    <div class="pesos"><div class="cab"><p>Fechar um programa pesado costuma render mais que qualquer ajuste. Deixe tudo aberto como no dia a dia e meça.</p><button class="liso" id="medir">Medir agora</button></div><div id="pesos" style="display:grid;gap:9px"></div></div>
+  </div></section>
+
+  <section class="aba avancada" id="avancado" hidden><div class="miolo">
+    <div class="topo"><div><h1>Avançado</h1><p>Marque o que você quer desligar no Windows. O que já está feito no seu PC aparece marcado, mesmo que tenha sido feito por fora. Desmarque para voltar.</p></div><div class="placar" id="placar"></div></div>
+    <div id="opcoes"></div>
+  </div></section>
+
+  <section class="aba" id="desfazer" hidden><div class="miolo">
+    <div class="topo"><div><h1>Desfazer</h1><p>Antes de cada mudança, o programa guarda como estava. Aqui você volta uma coisa só ou tudo.</p></div><button class="liso" id="ponto">Criar ponto de restauração</button></div>
+    <div id="historico"></div>
+  </div></section>
+
+  <section class="aba texto" id="sobre" hidden><div class="miolo">
+    <div class="topo"><div><h1>Como funciona</h1></div></div>
+    <p style="margin-top:14px">O Destrava identifica sua placa e usa os canais oficiais da NVIDIA e da AMD para mudar as mesmas opções que existem no painel do driver. Ele não faz overclock, não altera arquivos de jogos e não troca seu driver.</p>
+    <p>O ganho depende do PC. Quem estava com o monitor em 60 Hz ou com programas pesados abertos sente bastante. Quem já tinha tudo certo vai notar pouco.</p>
+    <h2>O que ele não mexe de propósito</h2>
+    <dl>
+      <dt>Defender e firewall</dt><dd>Protegem sua conta da Steam e do banco. O risco não compensa.</dd>
+      <dt>Windows Update</dt><dd>Traz correções de segurança e de jogos. O Modo de Jogo já segura as atualizações durante a partida.</dd>
+      <dt>Resolução do timer</dt><dd>Desde o Windows 10 2004, um programa de fundo não muda mais o timer dos jogos.</dd>
+      <dt>Algoritmo de Nagle</dt><dd>Só afeta conexões TCP. A maioria dos jogos online usa UDP.</dd>
+      <dt>Limpar memória RAM</dt><dd>O Windows já libera quando o jogo pede. Limpar à força faz ler tudo do disco de novo.</dd>
+      <dt>Plano "desempenho máximo"</dt><dd>Atrapalha processadores que precisam escolher os núcleos certos para o jogo, como alguns Ryzen X3D.</dd>
+    </dl>
+  </div></section>
+
+  <section class="aba texto" id="atualizacoes" hidden><div class="miolo">
+    <div class="topo"><div><h1>Atualizações</h1><p>Saem ajustes novos quando a NVIDIA ou a AMD lançam drivers. Suas escolhas e o que está guardado para desfazer continuam iguais.</p></div></div>
+    <div id="estadoAt" class="pesos" style="margin-top:22px"></div>
+    <label class="chave"><input type="checkbox" id="auto"><i></i><span>Atualizar sozinho<small>Baixa ao abrir o programa. A versão nova vale na próxima vez que você abrir.</small></span></label>
+    <h2>Versões neste PC</h2>
+    <dl id="versoes"></dl>
+  </div></section>
+
+  <div class="barra" id="barra"><p id="resumo"></p><button class="partida" id="ir" disabled>Otimizar agora</button></div>
+</main>
+<dialog id="dlg"><h2></h2><p></p><footer></footer></dialog>
+<div id="aviso" role="status"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let n=0; const espera=new Map();
+window._responder=(id,r,erro)=>{const p=espera.get(id);espera.delete(id);if(p)erro?p[1](new Error(erro)):p[0](r)};
+const pedir=(m,d={})=>new Promise((a,b)=>{const id=++n;espera.set(id,[a,b]);window._chamar(id,m,JSON.stringify(d))});
+const el=(t,a={},...f)=>{const e=document.createElement(t);for(const k in a)k==='class'?e.className=a[k]:k.startsWith('on')?e[k]=a[k]:a[k]===true?e.setAttribute(k,''):a[k]!==false&&a[k]!=null&&e.setAttribute(k,a[k]);e.append(...f.flat().filter(x=>x!=null&&x!==false));return e};
+const qt=(q,um,varios)=>`${q} ${q===1?um:varios}`;
+// Arrastar a janela pode segurar uma resposta; este toque a libera.
+setInterval(()=>{if(espera.size)window._chamar(0,'vivo','{}')},1500);
+let est={}, passos=[], fora=new Set(), ocupado=false, rodada=0;
+
+let tAviso;
+function avisar(t,ruim){const a=$('#aviso');a.textContent=t;a.className='ver'+(ruim?' ruim':'');clearTimeout(tAviso);tAviso=setTimeout(()=>a.className='',ruim?7000:3800)}
+function perguntar(tit,txt,botoes){return new Promise(r=>{const d=$('#dlg');d.querySelector('h2').textContent=tit;d.querySelector('p').textContent=txt;let v=null;
+  d.querySelector('footer').replaceChildren(...botoes.map(([t,x,c])=>el('button',{class:c||'neutro',onclick:()=>{v=x;d.close()}},t)));d.onclose=()=>r(v);d.showModal()})}
+
+$('#ventoinhas').innerHTML=[100,214,328].map(x=>`<g transform="translate(${x} 116)"><circle r="46" fill="url(#poco)"/><g class="pas"><circle r="42" fill="none"/>${[...Array(9)].map((_,i)=>`<path d="M9-6C16-20 20-33 13-41-2-44-6-24-4-10z" fill="#5a67a6" transform="rotate(${i*40})"/>`).join('')}</g><circle r="13" fill="#232c5c"/><circle class="aro" r="7" fill="none" stroke-width="3"/><circle class="aro" r="47" fill="none" stroke-width="3"/></g>`).join('');
+function girar(sim){const g=$('#gpu');g.classList.toggle('girando',sim);g.classList.toggle('parando',!sim)}
+
+function ganho(g){
+  if(g==='preferencia')return el('span',{class:'ganho'},'Questão de gosto');
+  const q={baixo:1,medio:2,alto:3}[g]||1, s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 27 14');
+  s.innerHTML=[0,1,2].map(i=>`<rect x="${i*10}" y="${8-i*4}" width="7" height="${6+i*4}" class="${i<q?'on':''}"/>`).join('');
+  return el('span',{class:'ganho'},{1:'Ganho pequeno',2:'Ganho médio',3:'Ganho maior'}[q],s);
+}
+function agrupar(l){const m=new Map();for(const x of l){if(!m.has(x.grupo))m.set(x.grupo,[]);m.get(x.grupo).push(x)}return m}
+
+async function comecar(){
+  est=await pedir('inicio');
+  const s=est.sistema,p=s.placa,m=s.monitor;
+  $('#nome').textContent=p?p.nome.replace(/^NVIDIA /,'').replace(/^AMD /,''):'Nenhuma placa de vídeo encontrada';
+  const f=[];
+  if(p&&p.driver)f.push(['Driver',p.driver]);
+  if(m)f.push(['Monitor',`${m.largura} × ${m.altura}, ${m.hz} Hz`+(m.hzMax>m.hz?`, mas chega a ${m.hzMax}`:'')]);
+  if(s.cpu)f.push(['Processador',s.cpu.replace(/\((R|TM)\)/g,'').replace(/ (CPU )?@.*/,'').replace(/ \d+-Core Processor/,'')]);
+  const r=s.memoria||{};if(s.ramGb)f.push(['Memória RAM',s.ramGb+' GB'+(r.tipo?' '+r.tipo:'')+(r.mhz?` a ${r.mhz} MHz`:'')]);
+  f.push(['Sistema',s.windows+(s.notebook?', notebook':'')]);
+  $('#ficha').replaceChildren(...f.flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)]));
+  const b=est.banner;$('#banner p').textContent=b.texto;$('#banner span').textContent=b.botao;
+  const amd=p&&p.marca==='amd',hz=m&&m.hzMax;
+  $('#vrrTexto').replaceChildren(`Meu monitor tem ${amd?'FreeSync':'G-Sync ou FreeSync'}, e está ligado`,el('small',{},'Se não souber, deixe desligado.'));
+  $('#vrr').checked=est.vrr;
+  $('#versoes').replaceChildren(...[['Programa',est.versao],['Perfis dos drivers',est.perfis],est.driver&&['Driver mais novo conhecido',est.driver.ultimo+', de '+est.driver.data.split('-').reverse().join('/')]].filter(Boolean).flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)]));
+  recados();
+  return marcarModo(est.modo);
+}
+function recados(){
+  const r=[],p=est.sistema.placa,d=est.driver;
+  if(est.instalada)r.push(el('div',{class:'recado nova'},el('div',{},el('b',{},`Destrava ${est.instalada} instalado. `),'Reabra quando quiser para usar.'),el('button',{class:'liso',onclick:()=>window._reabrir()},'Reabrir agora')));
+  else if(est.nova)r.push(el('div',{class:'recado nova'},el('div',{},el('b',{},`O Destrava ${est.nova} saiu. `),'Atualize para ter os ajustes mais novos.'),el('button',{class:'liso',onclick:e=>instalar(e.currentTarget)},'Atualizar')));
+  estadoAt();
+  if(p&&p.marca!=='nvidia'&&p.marca!=='amd')r.push(el('div',{class:'recado'},el('div',{},el('b',{},'Esta placa não é NVIDIA nem Radeon. '),'Os ajustes do Windows funcionam normalmente; os do driver ficam de fora.')));
+  const q=est.sistema.memoria;if(q&&q.mhz&&q.maximo>q.mhz*1.08)r.push(el('div',{class:'recado'},el('div',{},el('b',{},'Sua memória RAM pode ser mais rápida. '),`Ela roda a ${q.mhz} MHz, mas foi feita para ${q.maximo}. Ligue o XMP ou o EXPO na BIOS da placa-mãe; em jogos que dependem do processador isso rende FPS.`)));
+  if(d&&d.aviso)r.push(el('div',{class:'recado'},el('div',{},el('b',{},`Atenção ao driver ${p.driver}. `),d.aviso.texto+(d.aviso.sugestao?` Se estiver com problema, a versão ${d.aviso.sugestao} é a mais indicada.`:'')),el('button',{class:'liso',onclick:()=>abrir('drv-'+p.marca)},'Ver drivers')));
+  else if(d&&d.antigo)r.push(el('div',{class:'recado nova'},el('div',{},el('b',{},`Há um driver mais novo: ${d.ultimo}. `),'Vale a pena se você joga lançamentos.'),el('button',{class:'liso',onclick:()=>abrir('drv-'+p.marca)},'Ver drivers')));
+  $('#recados').replaceChildren(...r);
+}
+function estadoAt(){
+  $('#contaAt').textContent=est.nova||est.instalada?'Nova':'';$('#auto').checked=est.automatico;
+  const [tit,txt,bt,ao]=est.instalada?[`Destrava ${est.instalada} instalado`,'Falta só reabrir o programa.','Reabrir agora',()=>window._reabrir()]
+    :est.nova?[`Destrava ${est.nova} disponível`,`Você está na versão ${est.versao}.`,'Atualizar agora',e=>instalar(e.currentTarget)]
+    :[`Você está na versão ${est.versao}`,est.buscou||'Ainda não busquei por uma mais nova.','Procurar atualização',e=>procurar(e.currentTarget)];
+  $('#estadoAt').replaceChildren(el('div',{class:'cab'},el('div',{style:'flex:1'},el('b',{style:'font-size:17px'},tit),el('p',{},txt)),el('button',{class:'forte',onclick:ao},bt)));
+}
+async function recarregar(){const m=est.modo,b=est.buscou;est=await pedir('inicio');est.modo=m;est.buscou=b;recados()}
+async function instalar(b){if(b){b.disabled=true;b.textContent='Baixando'}
+  try{await pedir('instalar');await recarregar()}catch(e){avisar(e.message[0].toUpperCase()+e.message.slice(1)+'.',1);if(b){b.disabled=false;b.textContent='Tentar de novo'}}}
+async function procurar(b){b.disabled=true;b.textContent='Procurando';
+  const m=await buscar();await recarregar();if(m)planejar()}
+async function buscar(){const r=await pedir('atualizar');est.buscou=r.semResposta?'Não consegui falar com o GitHub agora. Veja sua internet e tente de novo.':'Nenhuma versão mais nova encontrada às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'.';return r.mudou}
+const abrir=l=>pedir('abrir',{link:l}).catch(e=>avisar(e.message,1));
+
+function marcarModo(m){est.modo=m;document.body.dataset.modo=m;$$('.modo').forEach(b=>{const x=b.dataset.modo===m;b.setAttribute('aria-checked',x);b.tabIndex=x?0:-1});fora.clear();return planejar()}
+async function planejar(erros={}){
+  const eu=++rodada;
+  try{const l=await pedir('plano',{modo:est.modo,vrr:$('#vrr').checked});if(eu!==rodada)return;passos=l;desenharPassos(erros)}
+  catch(e){avisar(e.message,1)}
+  finally{if(eu===rodada&&!ocupado)girar(false)}
+}
+function desenharPassos(erros={}){
+  const pos=$('.aba#otimizar').scrollTop;
+  $('#passos').replaceChildren(...[...agrupar(passos)].flatMap(([g,l])=>[el('h2',{},g),el('div',{class:'lista'},l.map(x=>{
+    const c=el('input',{type:'checkbox','aria-label':x.titulo});c.checked=x.feito||!fora.has(x.id);c.disabled=x.feito;
+    c.onchange=()=>{c.checked?fora.delete(x.id):fora.add(x.id);resumir()};
+    return el('label',{class:'linha'+(x.feito?' certa':'')},c,el('div',{},el('h3',{},x.titulo),el('p',{},x.explica),x.aviso&&el('p',{class:'aviso'},x.aviso),erros[x.id]&&el('p',{class:'falhou'},erros[x.id])),
+      el('div',{class:'lado'},x.feito?el('b',{},x.novo||x.atual):[x.atual&&el('s',{},x.atual),el('b',{},x.novo)],x.feito?'Já está certo':x.reinicia?'Vale depois de reiniciar':null));
+  }))]));
+  $('.aba#otimizar').scrollTop=pos;resumir();
+}
+function resumir(){
+  const falta=passos.filter(x=>!x.feito&&!fora.has(x.id)).length,certos=passos.filter(x=>x.feito).length;
+  $('#ir').disabled=ocupado||!falta;
+  $('#ir').textContent=ocupado?'Otimizando':falta?'Otimizar agora':'Tudo pronto';
+  $('#resumo').replaceChildren(el('b',{},falta?qt(falta,'ajuste para fazer','ajustes para fazer'):passos.some(x=>!x.feito)?'Nada selecionado':'Seu PC está no ponto'),certos?qt(certos,'já está certo.','já estão certos.')+' O estado atual fica guardado antes de mudar.':'O estado atual fica guardado antes de mudar.');
+}
+async function otimizar(){
+  ocupado=true;resumir();girar(true);$('#passos').classList.add('trabalhando');
+  const ids=passos.filter(x=>!x.feito&&!fora.has(x.id)).map(x=>x.id);let r;
+  try{[r]=await Promise.all([pedir('aplicar',{modo:est.modo,vrr:$('#vrr').checked,ids}),new Promise(k=>setTimeout(k,900))])}
+  catch(e){avisar(e.message,1)}
+  if(r&&r.confirmarTela)await confirmarTela();
+  ocupado=false;$('#passos').classList.remove('trabalhando');
+  const erros=Object.fromEntries((r?r.resultados:[]).filter(x=>x.erro).map(x=>[x.id,x.erro[0].toUpperCase()+x.erro.slice(1)+'.']));
+  await planejar(erros);contar();
+  if(!r)return;
+  const f=Object.keys(erros).length,b=r.resultados.length-f;
+  if(f)avisar(`${qt(b,'ajuste feito','ajustes feitos')}. ${qt(f,'não funcionou','não funcionaram')}; o motivo está na lista.`,1);
+  else if(r.reiniciar)await perguntar('Pronto. Falta reiniciar.',`${qt(b,'ajuste feito','ajustes feitos')}. Reinicie o PC quando puder para o agendamento da placa começar a valer.`,[['Entendi',1,'forte']]);
+  else avisar(`Pronto. ${qt(b,'ajuste feito','ajustes feitos')}.`);
+}
+async function confirmarTela(){
+  let q=15;const d=$('#dlg'),t=()=>d.querySelector('p').textContent=`Se a tela estiver normal, mantenha. Sem resposta, ela volta como antes em ${q} s.`;
+  const i=setInterval(()=>{q--;t();if(q<=0)d.close()},1000);
+  const p=perguntar('A imagem está boa?','',[['Voltar como antes',0],['Manter',1,'forte']]);t();
+  const v=await p;clearInterval(i);
+  if(v===1)await pedir('manterTela');
+  else{await pedir('manterTela');for(const x of passos.filter(x=>x.id.startsWith('tela-')))await pedir('desfazer',{id:x.id});avisar('O monitor voltou à frequência anterior.')}
+  const m=est.modo;est=await pedir('inicio');est.modo=m;
+}
+
+async function avancado(){
+  const {ajustes,programas}=await pedir('avancado'),pos=$('.aba#avancado').scrollTop;
+  const feitas=ajustes.filter(x=>x.feito).length;
+  $('#placar').replaceChildren(el('span',{class:'valor'},`${feitas} de ${ajustes.length}`),'já feitas neste PC');
+  $('#contaAv').textContent=feitas||'';
+  const linha=(x,marcado,ao,lado)=>{
+    const c=el('input',{type:'checkbox','aria-label':x.titulo});c.checked=marcado;c.disabled=!!x.travado;
+    const l=el('label',{class:'linha'+(x.travado?' travada':'')},c,el('div',{},el('h3',{},x.titulo),x.explica&&el('p',{},x.explica),x.travado?el('p',{class:'aviso'},x.travado):x.aviso&&!marcado&&el('p',{class:'aviso'},x.aviso)),el('div',{class:'lado'},lado));
+    c.onchange=async()=>{const q=c.checked;
+      if(q&&x.id==='adv-integridade'&&!await perguntar('Deixar o PC menos protegido?','A Integridade de Memória impede que um vírus entre no núcleo do Windows. Sem ela você ganha FPS, mas fica mais exposto. Se um jogo pedir de volta, é só desmarcar aqui.',[['Manter protegido',0],['Desligar mesmo assim',1,'forte']])){c.checked=false;return}
+      l.classList.add('trabalhando');
+      try{await ao(q);avisar(x.reinicia?'Feito. Reinicie o PC para valer.':q?'Feito.':'Voltou como estava.')}catch(e){avisar(e.message,1)}
+      await avancado();contar()};
+    return l};
+  const partes=[...agrupar(ajustes)].flatMap(([g,l])=>[el('h2',{},g),el('div',{class:'lista'},l.map(x=>linha(x,x.feito,q=>pedir('alternar',{id:x.id,ligar:q}),[ganho(x.ganho),x.atual&&el('div',{style:'color:var(--nevoa);font-size:12.5px'},x.atual)])))]);
+  if(programas.length)partes.splice(2,0,el('h2',{},'Programas que abrem com o Windows'),el('div',{class:'lista'},programas.map(x=>linha({id:x.id,titulo:x.travado?'Segurança do Windows':x.nome,explica:x.ligado?'Abre sozinho quando o PC liga.':'Não abre mais sozinho. Você ainda pode abrir quando quiser.',travado:x.travado?'É a proteção do Windows, então fica como está.':''},!x.ligado,q=>pedir('alternarInicio',{id:x.id,ligar:!q}),el('span',{class:'ganho'},x.origem)))));
+  $('#opcoes').replaceChildren(...partes);$('.aba#avancado').scrollTop=pos;
+}
+
+async function historico(){
+  const l=await pedir('historico');
+  if(!l.length){$('#historico').replaceChildren(el('div',{class:'vazio'},el('b',{},'Nada para desfazer'),'Quando você otimizar alguma coisa, ela aparece aqui.'));return}
+  $('#historico').replaceChildren(el('h2',{},qt(l.length,'mudança guardada','mudanças guardadas')),el('div',{class:'lista'},l.map(x=>el('div',{class:'linha',style:'cursor:default;grid-template-columns:1fr auto'},el('div',{},el('h3',{},x.titulo),el('p',{},new Date(x.quando).toLocaleString('pt-BR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}))),el('button',{class:'liso',onclick:()=>desfazer(x.id)},'Desfazer')))),
+    el('p',{style:'margin-top:20px'},el('button',{class:'forte',onclick:async()=>{if(await perguntar('Desfazer tudo?','A placa e o Windows voltam a ficar como estavam antes do Destrava.',[['Cancelar',0],['Desfazer tudo',1,'forte']]))desfazer('')}},'Desfazer tudo')));
+}
+async function desfazer(id){
+  try{const e=(await pedir('desfazer',{id})).filter(x=>x.erro);e.length?avisar(e[0].erro,1):avisar('Voltou como estava. Se envolvia o Windows, reinicie o PC.')}catch(e){avisar(e.message,1)}
+  await historico();contar();planejar();
+}
+async function contar(){const l=await pedir('historico');$('#contaDf').textContent=l.length||'';const a=await pedir('avancado');$('#contaAv').textContent=a.ajustes.filter(x=>x.feito).length||''}
+
+function irPara(a){$('#aviso').className='';$$('nav button').forEach(b=>b.dataset.aba===a?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$$('.aba').forEach(s=>s.hidden=s.id!==a);$('#barra').hidden=a!=='otimizar';$('#barra').style.display=a==='otimizar'?'':'none';if(a==='avancado')avancado();if(a==='desfazer')historico()}
+$$('nav button').forEach(b=>b.onclick=()=>irPara(b.dataset.aba));
+$$('.modo').forEach((b,i,t)=>{b.onclick=()=>marcarModo(b.dataset.modo);b.onkeydown=e=>{const d={ArrowRight:1,ArrowDown:1,ArrowLeft:-1,ArrowUp:-1}[e.key];if(d){e.preventDefault();const x=t[(i+d+3)%3];x.focus();x.click()}}});
+$('#vrr').onchange=()=>planejar();
+$('#ir').onclick=otimizar;
+$('#banner').onclick=()=>abrir('banner');
+$('#medir').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Medindo';
+  try{const l=await pedir('processos'),m=Math.max(10,...l.map(x=>x.cpu));
+    $('#pesos').replaceChildren(...l.length?l.map(x=>el('div',{class:'peso'},el('span',{title:x.nome},x.nome),el('div',{},el('i',{style:`width:${x.cpu/m*100}%`})),el('span',{},x.cpu.toFixed(0)+'% CPU'),el('span',{},x.mb>=1024?(x.mb/1024).toFixed(1).replace('.',',')+' GB':x.mb+' MB'))):[el('p',{style:'color:var(--ok)'},'Nada pesado rodando. Pode jogar.')])}
+  catch(x){avisar(x.message,1)}b.disabled=false;b.textContent='Medir de novo'};
+$('#ponto').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Criando, leva um minuto';try{await pedir('pontoRestauracao');avisar('Ponto de restauração criado.')}catch(x){avisar(x.message,1)}b.disabled=false;b.textContent='Criar ponto de restauração'};
+$('#auto').onchange=e=>pedir('automatico',{ligar:e.target.checked});
+(async()=>{try{await comecar();await contar();const m=await buscar();if(m){await recarregar();planejar();if(est.nova&&est.automatico&&!est.instalada)await instalar()}else estadoAt()}catch(e){girar(false);avisar(e.message,1)}})();
+</script>
+</body>
+</html>
