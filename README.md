@@ -17,10 +17,12 @@ Funciona no Windows 10 e no 11, 64 bits. A janela usa o WebView2 da Microsoft, q
 ## O que ele faz
 
 - **Otimizar:** preenche o painel da NVIDIA ou da AMD em três modos (Competitivo, Equilibrado e Qualidade). Mostra cada valor atual e o novo antes de mudar.
+- **Raio-X do PC:** acha problemas de cabo, encaixe, BIOS, memória e disco que derrubam o FPS.
+- **Energia:** troca o plano do Windows e impede placa, USB e disco de economizar energia.
 - **Avançado:** serviços, programas que abrem com o Windows e recursos que rodam em segundo plano. O que já está feito no PC aparece marcado.
 - **Desfazer:** guarda como estava antes de cada mudança e volta uma ou todas.
 - **Atualizações:** baixa a versão nova do GitHub, confere o arquivo e troca sozinho.
-- **Medir:** mostra quais programas estão pesando no processador agora.
+- **Medir:** mostra quais programas estão pesando agora e deixa fechar por ali.
 
 A lista completa, com o motivo de cada escolha, está em [docs/ajustes.md](docs/ajustes.md).
 

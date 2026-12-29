@@ -92,6 +92,27 @@ func Avancados(s Sistema) []*Ajuste {
 			"O botão central do controle para de abrir a Barra de Jogo no meio da partida.",
 			itemReg(hkcu(`Software\Microsoft\GameBar`, "UseNexusForGameBarEnabled", dw(1)), dw(0), dw(1))),
 	}
+	const explorerPol = `Software\Policies\Microsoft\Windows\Explorer`
+	l = append(l,
+		simples("adv-copilot", gFundo, "Desligar o Copilot do Windows", "baixo",
+			"Tira o assistente da barra de tarefas e impede que ele fique carregado.",
+			itemReg(hkcu(`Software\Policies\Microsoft\Windows\WindowsCopilot`, "TurnOffWindowsCopilot", nil), dw(1), semValor),
+			itemReg(hklm(`SOFTWARE\Policies\Microsoft\Windows\WindowsCopilot`, "TurnOffWindowsCopilot", nil), dw(1), semValor)),
+		simples("adv-busca", gFundo, "Tirar resultados da internet do menu Iniciar", "baixo",
+			"A busca mostra só o que está no seu PC e abre mais rápido.",
+			itemReg(hkcu(explorerPol, "DisableSearchBoxSuggestions", nil), dw(1), semValor)),
+		simples("adv-reinicio", gFundo, "Impedir reinício automático por atualização", "preferencia",
+			"O Windows continua se atualizando, mas não reinicia sozinho enquanto você está usando o PC.",
+			itemReg(hklm(`SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU`, "NoAutoRebootWithLoggedOnUsers", nil), dw(1), semValor),
+			itemReg(hklm(`SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU`, "AUOptions", nil), dw(4), semValor)),
+		simples("adv-rapida", gFundo, "Desligar a inicialização rápida", "baixo",
+			"\"Desligar\" passa a limpar tudo de verdade. Resolve erros de driver que só somem ao reiniciar; com SSD o PC liga quase igual.",
+			itemReg(hklm(`SYSTEM\CurrentControlSet\Control\Session Manager\Power`, "HiberbootEnabled", dw(1)), dw(0), dw(1))))
+	if s.Build >= 26100 {
+		l = append(l, simples("adv-explorador", gFundo, "Não deixar o Explorador pré-carregado", "baixo",
+			"Libera um pouco de memória. A primeira pasta demora um instante a mais para abrir.",
+			itemReg(hkcu(explorer, "ShouldPrelaunchFileExplorer", dw(1)), dw(0), semValor)))
+	}
 	if s.Build >= 22000 {
 		w := simples("adv-widgets", gFundo, "Desligar os widgets", "medio",
 			"Painel de notícias e clima que fica carregado o tempo todo.",

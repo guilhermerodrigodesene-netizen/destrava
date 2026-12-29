@@ -376,7 +376,7 @@ func ajustesAMD(m map[string]string, vrr bool, hz int) []*Ajuste {
 	return l
 }
 
-func ajustesWindows(m map[string]string, s Sistema) []*Ajuste {
+func ajustesWindows(m map[string]string, s Sistema, vrr bool) []*Ajuste {
 	var l []*Ajuste
 	tem := func(k string) bool { return m[k] != "" }
 	situacao := func(a *Ajuste, sim, nao string) func() string {
@@ -401,6 +401,11 @@ func ajustesWindows(m map[string]string, s Sistema) []*Ajuste {
 			var v estadoEnergia
 			_ = json.Unmarshal(e, &v)
 			outro := guid(v.Plano) != guid(planoEquilibrado) && guid(v.Plano) != guid(planoEconomia)
+			if alto := guid(v.Plano) == guid(planoAlto) || guid(v.Plano) == guid(planoMaximo); alto {
+				l = append(l, &Ajuste{ID: "win-energia", Titulo: "Energia do Windows", Ganho: "medio", Novo: "Alto desempenho",
+					Explica: "Você já usa um plano de alto desempenho. Para trocar, abra a aba Energia.",
+					Itens:   []Item{novoItem("energia", energia{}, e, e)}})
+			}
 			if !outro { // planos próprios e "alto desempenho" ficam como estão
 				a := &Ajuste{ID: "win-energia", Titulo: "Modo de energia do Windows", Ganho: "medio",
 					Explica: "Prioriza desempenho sem trocar para o plano \"máximo\", que atrapalha processadores que escolhem os melhores núcleos para o jogo.",
@@ -447,6 +452,13 @@ func ajustesWindows(m map[string]string, s Sistema) []*Ajuste {
 		a.Texto = situacao(a, "Ligada", "Desligada")
 		l = append(l, a)
 	}
+	if vrr && s.Build >= 19041 {
+		a := &Ajuste{ID: "win-vrr", Titulo: "Taxa variável em jogos antigos", Ganho: "medio", Novo: "Ligada",
+			Explica: "Estende o G-Sync e o FreeSync a jogos em tela cheia que não têm suporte próprio.",
+			Itens:   []Item{novoItem("dx/VRROptimizeEnable", textoDX{"VRROptimizeEnable"}, js("1"), js(""))}}
+		a.Texto = situacao(a, "Ligada", "Desligada")
+		l = append(l, a)
+	}
 	for _, a := range l {
 		a.Grupo = "Windows"
 	}
@@ -468,5 +480,5 @@ func Otimizacoes(m perfis.Modo, s Sistema, vrr bool) []*Ajuste {
 			l = ajustesAMD(m.AMD, vrr, hz)
 		}
 	}
-	return append(l, ajustesWindows(m.Windows, s)...)
+	return append(l, ajustesWindows(m.Windows, s, vrr)...)
 }

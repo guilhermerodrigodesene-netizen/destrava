@@ -45,6 +45,20 @@ O programa não mexe em voltagem, frequência nem ventoinha. O valor bom muda de
 | Agendamento por hardware | Necessário para a geração de quadros do DLSS. |
 | Jogos em janela | [Recurso da Microsoft](https://support.microsoft.com/pt-br/windows/3f006843-2c7e-4ed0-9a5e-f9389e535952) para DirectX 10 e 11. |
 
+## Energia
+
+| Plano | Quando |
+| --- | --- |
+| Equilibrado | Notebooks e Ryzen 9 com X3D, em que o plano ajuda a escolher os núcleos com mais cache. |
+| Alto desempenho | PCs de mesa. O processador não reduz o ritmo; o FPS médio muda pouco e as quedas melhoram. |
+| Desempenho máximo | Igual ao anterior, sem desligar HDs comuns ([comparação](https://techfuelhq.com/gaming/ultimate-performance-power-plan-2026/)). |
+
+Os testes divergem: há quem meça ganho claro em jogos que dependem do processador e quem não meça nada. Vale comparar no seu jogo.
+
+## Raio-X
+
+Confere monitor, cabo, Resizable BAR ou Smart Access Memory, faixas do PCI Express, temperatura, memória, disco, memória virtual, TRIM e Inicialização Segura. Só lê; não muda nada.
+
 ## Avançado
 
 A Integridade de Memória é a opção com maior impacto e a única que reduz a proteção do PC. A própria [Microsoft](https://support.microsoft.com/en-us/topic/a255f612-2949-4373-a566-ff6f3f474613) reconhece a troca entre segurança e desempenho.

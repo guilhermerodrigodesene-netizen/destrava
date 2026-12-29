@@ -10,3 +10,5 @@ done > "$t/sal_vazio.h"
 for f in "$s"/nvapi/*.h; do sed -E '/^#include.*nvapi_lite_sal(start|end)/d' "$f" > "$t/$(basename "$f")"; done
 x86_64-w64-mingw32-gcc -shared -O1 -w -I"$t" -DSAL_VAZIO "$aqui/nvapi64.c" -o "$o/nvapi64.dll"
 x86_64-w64-mingw32-gcc -shared -O1 -w -I"$t" -I"$s/ADLX" -I"$s/ADLX/SDK/Include" "$aqui/amdadlx64.c" -o "$o/amdadlx64.dll"
+x86_64-w64-mingw32-gcc -shared -O1 -w "$aqui/nvml.c" -o "$o/nvml.dll"
+x86_64-w64-mingw32-gcc -shared -O1 -w "$aqui/powrprof.c" -o "$o/powrprof.dll" -Wl,--export-all-symbols

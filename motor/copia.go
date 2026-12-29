@@ -223,6 +223,9 @@ func Localizar(conhecidos []*Ajuste) func(string) Controle {
 		if d, ok := strings.CutPrefix(k, "tela/"); ok {
 			return frequencia{d}
 		}
+		if k == "plano" {
+			return trocaPlano{}
+		}
 		if k == "amd/freesync" {
 			return freeSync{}
 		}

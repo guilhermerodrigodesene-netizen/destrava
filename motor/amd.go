@@ -18,6 +18,8 @@ import (
 // Drivers mais velhos recusam versões novas; por isso a tentativa em ordem.
 var adlxVersoes = []uint64{2<<48 | 125, 1<<48 | 4<<32, 1 << 48}
 
+const posSAM = 18 // GetSmartAccessMemory em IADLXGPUTuningServices1
+
 type objeto struct{ p uintptr }
 
 // A diretiva mantém vivos (e parados na memória) os ponteiros passados como uintptr.
@@ -33,11 +35,12 @@ func (o objeto) chamar(i int, args ...uintptr) uint32 {
 func (o objeto) soltar() { o.chamar(1) }
 
 type adlx struct {
-	srv  objeto
-	srv1 objeto // pode faltar em drivers antigos
-	srv3 objeto // drivers de 2026
-	tela objeto // serviços de monitor
-	gpu  objeto
+	srv    objeto
+	srv1   objeto // pode faltar em drivers antigos
+	srv3   objeto // drivers de 2026
+	tela   objeto // serviços de monitor
+	ajuste objeto // serviços de desempenho, para ler o Smart Access Memory
+	gpu    objeto
 }
 
 var (
@@ -96,6 +99,14 @@ func iniciarAMD() (*adlx, error) {
 	}
 	if !passou(sis.chamar(3, uintptr(unsafe.Pointer(&a.tela.p)))) {
 		a.tela.p = 0
+	}
+	var afinar objeto
+	if passou(sis.chamar(8, uintptr(unsafe.Pointer(&afinar.p)))) && afinar.p != 0 {
+		iid, _ := windows.UTF16PtrFromString("IADLXGPUTuningServices1")
+		if !passou(afinar.chamar(2, uintptr(unsafe.Pointer(iid)), uintptr(unsafe.Pointer(&a.ajuste.p)))) {
+			a.ajuste.p = 0
+		}
+		afinar.soltar()
 	}
 	var lista objeto
 	if !passou(sis.chamar(1, uintptr(unsafe.Pointer(&lista.p)))) || lista.p == 0 {

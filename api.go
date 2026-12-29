@@ -46,6 +46,7 @@ type API struct {
 
 	telaMu    sync.Mutex
 	telaVolta *time.Timer
+	telaAntes func()
 }
 
 func NovaAPI() (*API, error) {
@@ -128,9 +129,9 @@ func (a *API) ajustes(modo string, vrr bool) ([]*motor.Ajuste, error) {
 func (a *API) conhecidos() []*motor.Ajuste {
 	var l []*motor.Ajuste
 	for _, m := range a.perfil.Modos {
-		l = append(l, motor.Otimizacoes(m, a.sis, false)...)
+		l = append(l, motor.Otimizacoes(m, a.sis, true)...)
 	}
-	return append(l, motor.Avancados(a.sis)...)
+	return append(append(l, motor.Avancados(a.sis)...), motor.AjustesDeEnergia(a.sis)...)
 }
 
 type resultado struct {
@@ -160,6 +161,12 @@ func (a *API) Chamar(metodo string, dados []byte) (any, error) {
 		return nil, nil
 	case "processos":
 		return motor.MaisPesados(), nil
+	case "fechar":
+		return motor.Fechar(e.ID, e.Ligar)
+	case "raiox":
+		s := motor.Detectar()
+		s.Placa = a.sis.Placa
+		return motor.RaioX(s), nil
 	case "atualizar":
 		return a.atualizar(), nil
 	case "instalar":
@@ -191,8 +198,17 @@ func (a *API) Chamar(metodo string, dados []byte) (any, error) {
 		return a.aplicar(e)
 	case "avancado":
 		return map[string]any{"ajustes": descrever(motor.Avancados(a.sis)), "programas": motor.ProgramasNoInicio()}, nil
+	case "energia":
+		p, m := motor.Planos(a.sis)
+		return map[string]any{"planos": p, "motivo": m, "ajustes": descrever(motor.AjustesDeEnergia(a.sis))}, nil
+	case "plano-energia":
+		x := motor.AjusteDoPlano(e.ID)
+		if x == nil {
+			return nil, errors.New("plano desconhecido")
+		}
+		return nil, a.copia.Aplicar(x)
 	case "alternar":
-		for _, x := range motor.Avancados(a.sis) {
+		for _, x := range append(motor.Avancados(a.sis), motor.AjustesDeEnergia(a.sis)...) {
 			if x.ID == e.ID {
 				if e.Ligar {
 					return nil, a.copia.Aplicar(x)
@@ -290,15 +306,28 @@ func (a *API) aplicar(e entrada) (any, error) {
 		if a.telaVolta != nil {
 			a.telaVolta.Stop()
 		}
-		a.telaVolta = time.AfterFunc(16*time.Second, func() {
+		a.telaAntes = func() {
 			for _, x := range telas {
 				_ = a.copia.Reverter(x)
 			}
-		})
+		}
+		a.telaVolta = time.AfterFunc(16*time.Second, a.telaAntes)
 		a.telaMu.Unlock()
 		a.sis.Monitor = motor.Detectar().Monitor
 	}
 	return map[string]any{"resultados": r, "confirmarTela": len(telas) > 0, "reiniciar": reiniciar}, nil
+}
+
+// encerrar espera o que está em andamento e, se a pessoa fechou sem confirmar a
+// imagem do monitor, volta a frequência anterior.
+func (a *API) encerrar() {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.telaMu.Lock()
+	defer a.telaMu.Unlock()
+	if a.telaVolta != nil && a.telaVolta.Stop() {
+		a.telaAntes()
+	}
 }
 
 func (a *API) salvarConfig() {
@@ -352,6 +381,7 @@ func (a *API) abrir(nome string) error {
 	a.mu.Lock()
 	links := map[string]string{
 		"banner":     a.perfil.Banner.Link,
+		"limpeza":    "ms-settings:storagesense",
 		"drv-nvidia": "https://www.nvidia.com/pt-br/drivers/",
 		"drv-amd":    "https://www.amd.com/pt/support/download/drivers.html",
 	}

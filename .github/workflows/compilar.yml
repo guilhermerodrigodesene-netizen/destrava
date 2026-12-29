@@ -17,7 +17,7 @@ jobs:
       - run: go test ./perfis
       - name: Gerar o programa
         run: |
-          v=1.1.1
+          v=1.2.0
           case "$GITHUB_REF" in refs/tags/v*) v="${GITHUB_REF#refs/tags/v}";; esac
           ./compilar.sh "$v"
           GOOS=windows go build -tags teste -o teste.exe .

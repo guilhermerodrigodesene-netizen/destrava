@@ -8,7 +8,7 @@ import json, os, re, shutil, subprocess, sys
 exe, dlls = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 base = os.path.abspath(os.environ.get('PREFIXO', '/tmp/casa/.wine'))
 env = {'HOME': os.path.dirname(base), 'DESTRAVA_PLACA': os.environ.get('MARCA', 'nvidia'), 'RTX': os.environ.get('RTX', '4070'), 'PATH': os.environ['PATH'], 'LANG': 'C.UTF-8',
-       'WINEDEBUG': '-all', 'WINEDLLOVERRIDES': 'mscoree,mshtml=;nvapi64,amdadlx64=n', 'DISPLAY': os.environ.get('DISPLAY', '')}
+       'WINEDEBUG': '-all', 'WINEDLLOVERRIDES': 'mscoree,mshtml=;nvapi64,amdadlx64,nvml,powrprof=n', 'DISPLAY': os.environ.get('DISPLAY', ''), 'XAUTHORITY': os.environ.get('XAUTHORITY', '')}
 c = f'{base}/drive_c'
 falhas = 0
 
@@ -38,18 +38,18 @@ def foto():
                 linhas[0] = linhas[0].split('] ')[0]
                 if len([x for x in linhas if x]) > 1: t += '\n'.join(linhas) + '\n'
     b = {}
-    for f in ('nv-estado.bin', 'amd-estado.bin'):
+    for f in ('nv-estado.bin', 'amd-estado.bin', 'energia-estado.bin'):
         p = f'{c}/{f}'
         b[f] = open(p, 'rb').read() if os.path.exists(p) else b''
     b['nv-estado.bin'] = b['nv-estado.bin'].strip(b'\0')
     return t, b
 
 def limpar():
-    for f in ('nv-estado.bin', 'amd-estado.bin'):
+    for f in ('nv-estado.bin', 'amd-estado.bin', 'energia-estado.bin'):
         if os.path.exists(f'{c}/{f}'): os.remove(f'{c}/{f}')
     shutil.rmtree(f'{c}/ProgramData/Destrava', ignore_errors=True)
 
-for d in ('nvapi64.dll', 'amdadlx64.dll'): shutil.copy(f'{dlls}/{d}', f'{c}/windows/system32/{d}')
+for d in ('nvapi64.dll', 'amdadlx64.dll', 'nvml.dll', 'powrprof.dll'): shutil.copy(f'{dlls}/{d}', f'{c}/windows/system32/{d}')
 limpar()
 wine('sc', 'delete', 'vgc')
 wine('winecfg', '-v', 'win11')
@@ -115,9 +115,29 @@ d = json.load(open(p)); d['lista']['mal'] = {'id': 'mal', 'titulo': 'mal', 'quan
 json.dump(d, open(p, 'w'))
 [r] = pedir(('desfazer', {'id': 'mal'}))
 ok('recusa cópia adulterada', r['ok'][0].get('erro') and 'Golpe' not in open(f'{base}/system.reg', encoding='latin1').read())
+d['lista'].pop('mal'); json.dump(d, open(p, 'w'))
 r = pedir(('abrir', {'link': 'https://golpe.com'}), ('plano', {'modo': 'x'}), ('formatar', {}), ('processos', {}))
 ok('recusa pedidos desconhecidos', r[0]['erro'] and r[1]['erro'] and r[2]['erro'])
 ok('mede processos', isinstance(r[3]['ok'], list), str(r[3]))
+
+# raio-x, energia e fechar programas
+r = pedir(('raiox', {}), ('energia', {}))
+ex = {x['titulo']: x for x in r[0]['ok']}
+if env['DESTRAVA_PLACA'] == 'amd': ok('vê o Smart Access Memory desligado', ex.get('Smart Access Memory', {}).get('situacao') == 'atencao', str(ex))
+else: ok('vê ReBAR desligado e placa em x8', ex.get('Resizable BAR', {}).get('situacao') == 'atencao' and ex['Encaixe da placa de vídeo']['situacao'] == 'atencao', str(ex))
+e = r[1]['ok']; ativo = lambda x: [p['id'] for p in x['planos'] if p['ativo']]
+ok('mostra o plano atual e indica um', ativo(e) == ['equilibrado'] and sum(p['recomendado'] for p in e['planos']) == 1, str(e))
+antes_e = foto()
+r = pedir(('alternar', {'id': 'en-pcie', 'ligar': True}), ('alternar', {'id': 'en-usb', 'ligar': True}), ('plano-energia', {'id': 'maximo'}), ('energia', {}), ('plano-energia', {'id': 'alto'}), ('energia', {}), ('plano', {'modo': 'equilibrado', 'vrr': False}), ('desfazer', {}), ('energia', {}))
+ok('cria o Desempenho máximo escondido e troca', not r[2]['erro'] and ativo(r[3]['ok']) == ['maximo'] and ativo(r[5]['ok']) == ['alto'], str(r[2:6]))
+ok('plano alto aparece como certo na Otimizar', any(x['id'] == 'win-energia' and x['feito'] for x in r[6]['ok']))
+ok('desfazer volta plano e opções', ativo(r[8]['ok']) == ['equilibrado'] and all(not x['feito'] for x in r[8]['ok']['ajustes']) and not any(x.get('erro') for x in r[7]['ok']), str(r[7:]))
+w = subprocess.Popen(['wine', 'winemine'], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); import time; time.sleep(4)
+r = pedir(('fechar', {'id': 'winemine'}), ('fechar', {'id': 'nao-existe'}))
+ok('não fecha parte do sistema', 'sistema' in r[0]['erro'] and w.poll() is None, str(r)); w.kill(); wine('taskkill', '/f', '/im', 'winemine.exe')
+os.makedirs(f'{c}/Prog', exist_ok=True); shutil.copy(f'{c}/windows/system32/winemine.exe', f'{c}/Prog/joguinho.exe')
+w = subprocess.Popen(['wine', r'C:\\Prog\\joguinho.exe'], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(4)
+r = pedir(('fechar', {'id': 'joguinho'})); ok('fecha um programa comum', not r[0]['erro'] and r[0]['ok'] is False, str(r))
 
 # atualizador: servidor local fazendo o papel do GitHub
 import hashlib, http.server, threading

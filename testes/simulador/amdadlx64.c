@@ -9,6 +9,8 @@
 #include "SDK/Include/I3DSettings2.h"
 #include "SDK/Include/I3DSettings3.h"
 #include "SDK/Include/IDisplays.h"
+#include "SDK/Include/IGPUTuning1.h"
+#include "SDK/Include/ISmartAccessMemory.h"
 #include "SDK/Include/IDisplaySettings.h"
 #define ARQ "C:\\amd-estado.bin"
 static struct { int al,ch,bo,es,vs,fr,fps,ml,af,te,rsr,fm,fsr,fg,aa,fs; } E={0,1,0,1,1,0,60,0,1,0,0,0,0,0,2,0};
@@ -52,6 +54,12 @@ static IADLXDisplayListVtbl vDl={.Acquire=(void*)Ref,.Release=(void*)Ref,.Size=(
 static ADLX_RESULT ADLX_STD_CALL gDl(void*t,void**p){*p=&oDl;return ADLX_OK;}
 static IADLXDisplayServicesVtbl vDs={.Acquire=(void*)Ref,.Release=(void*)Ref,.GetDisplays=(void*)gDl,.GetFreeSync=(void*)gFy}; static IADLXDisplayServices oDs={&vDs};
 static ADLX_RESULT ADLX_STD_CALL Disp(void*t,void**p){*p=&oDs;return ADLX_OK;}
+static ADLX_RESULT ADLX_STD_CALL Nao(void*t,adlx_bool*b){*b=0;return ADLX_OK;}
+static IADLXSmartAccessMemoryVtbl vSam={B,.IsEnabled=(void*)Nao}; static IADLXSmartAccessMemory oSam={&vSam};
+static ADLX_RESULT ADLX_STD_CALL gSam(void*t,IADLXGPU*g,void**p){*p=&oSam;return g?ADLX_OK:ADLX_INVALID_ARGS;}
+static IADLXGPUTuningServices1 oTu; static ADLX_RESULT ADLX_STD_CALL QT(void*t,const wchar_t*i,void**p){ if(wcscmp(i,L"IADLXGPUTuningServices1")) return ADLX_UNKNOWN_INTERFACE; *p=&oTu; return ADLX_OK; }
+static IADLXGPUTuningServices1Vtbl vTu={.Acquire=(void*)Ref,.Release=(void*)Ref,.QueryInterface=(void*)QT,.GetSmartAccessMemory=(void*)gSam};
+static ADLX_RESULT ADLX_STD_CALL Tun(void*t,void**p){oTu.pVtbl=&vTu;*p=&oTu;return ADLX_OK;}
 static ADLX_RESULT ADLX_STD_CALL Vram(void*t,adlx_uint*mb){*mb=t?16384:0;return ADLX_OK;}
 static IADLXGPUVtbl vG={.Acquire=(void*)Ref,.Release=(void*)Ref,.TotalVRAM=(void*)Vram}; static IADLXGPU oG={&vG};
 #define DA(N,o) static ADLX_RESULT ADLX_STD_CALL N(void*t,IADLXGPU*g,void**p){ if(g!=&oG) return ADLX_INVALID_ARGS; *p=&o; return ADLX_OK; }
@@ -68,5 +76,5 @@ static ADLX_RESULT ADLX_STD_CALL At(void*t,const adlx_uint i,IADLXGPU**g){*g=&oG
 static IADLXGPUListVtbl vL={.Acquire=(void*)Ref,.Release=(void*)Ref,.Size=(void*)Tam,.At_GPUList=(void*)At}; static IADLXGPUList oL={&vL};
 static ADLX_RESULT ADLX_STD_CALL Gpus(void*t,IADLXGPUList**l){*l=&oL;return ADLX_OK;}
 static ADLX_RESULT ADLX_STD_CALL Serv(void*t,void**p){ oS.pVtbl=&vS; *p=&oS; return ADLX_OK; }
-static IADLXSystemVtbl vSis={.GetGPUs=(void*)Gpus,.GetDisplaysServices=(void*)Disp,.Get3DSettingsServices=(void*)Serv}; static IADLXSystem oSis={&vSis};
+static IADLXSystemVtbl vSis={.GetGPUs=(void*)Gpus,.GetGPUTuningServices=(void*)Tun,.GetDisplaysServices=(void*)Disp,.Get3DSettingsServices=(void*)Serv}; static IADLXSystem oSis={&vSis};
 __declspec(dllexport) ADLX_RESULT ADLX_CDECL_CALL ADLXInitialize(adlx_uint64 v, IADLXSystem**s){ if((v>>48)>1) return ADLX_BAD_VER; ler(); *s=&oSis; return ADLX_OK; }

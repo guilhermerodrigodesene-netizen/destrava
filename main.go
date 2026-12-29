@@ -105,6 +105,7 @@ func main() {
 	atributo.Call(h, 35, uintptr(unsafe.Pointer(&cor)), 4)
 	w.SetSize(int(min(980*escala, larg)), int(min(640*escala, alt)), webview2.HintMin)
 
+	_ = w.Bind("_fechar", func() { w.Terminate() })
 	_ = w.Bind("_reabrir", func() {
 		if eu, err := os.Executable(); err == nil && exec.Command(eu, "--reabrir").Start() == nil {
 			w.Terminate()
@@ -129,4 +130,6 @@ func main() {
 	})
 	w.SetHtml(pagina)
 	w.Run()
+	u32.NewProc("ShowWindow").Call(h, 0)
+	api.encerrar()
 }
