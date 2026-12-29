@@ -139,6 +139,10 @@ os.makedirs(f'{c}/Prog', exist_ok=True); shutil.copy(f'{c}/windows/system32/wine
 w = subprocess.Popen(['wine', r'C:\\Prog\\joguinho.exe'], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(4)
 r = pedir(('fechar', {'id': 'joguinho'})); ok('fecha um programa comum', not r[0]['erro'] and r[0]['ok'] is False, str(r))
 
+r = pedir(('idioma', {'id': 'de'}), ('inicio', {}), ('idioma', {'id': 'xx'}))
+ok('troca o idioma e recusa um desconhecido', r[1]['ok']['idioma'] == 'de' and r[2]['erro'], str(r)[:300])
+ok('guarda o idioma', pedir(('inicio', {}))[0]['ok']['idioma'] == 'de'); pedir(('idioma', {'id': 'pt'}))
+
 # atualizador: servidor local fazendo o papel do GitHub
 import hashlib, http.server, threading
 pasta = f'{c}/atualiza'; shutil.rmtree(pasta, ignore_errors=True); os.makedirs(pasta)

@@ -1,34 +1,100 @@
 # Destrava
 
-Programa para Windows que identifica sua placa de vídeo (NVIDIA ou Radeon) e ajusta o driver e o Windows para jogos.
+**Seu PC pode render mais nos jogos.** O Destrava descobre qual é a sua placa de vídeo, NVIDIA ou Radeon, mostra o que está mal configurado e ajusta o driver e o Windows com um clique. É grátis, em português do Brasil, e desfaz tudo se você não gostar.
 
-![Tela do Destrava](docs/tela.png)
+[**⬇ Baixar o Destrava.exe**](../../releases/latest/download/Destrava.exe) para Windows 10 e 11, 64 bits. Não precisa instalar.
 
-## Baixar
+*English: [README.en.md](README.en.md)*
 
-1. Abra a página de [versões](../../releases/latest) e baixe o `Destrava.exe`.
-2. Dê dois cliques. Não precisa instalar.
-3. O Windows pede permissão de administrador, porque o programa muda serviços e opções do sistema.
-
-O SmartScreen pode avisar que o aplicativo não é conhecido, já que o `.exe` não tem assinatura digital paga. Clique em **Mais informações** e **Executar assim mesmo**. O arquivo `SHA256.txt` de cada versão serve para conferir se o download é o original.
-
-Funciona no Windows 10 e no 11, 64 bits. A janela usa o WebView2 da Microsoft, que já vem no Windows 11; se faltar, o programa oferece o link.
+![Tela inicial do Destrava com uma GeForce RTX 4070](docs/img/geforce.png)
 
 ## O que ele faz
 
-- **Otimizar:** preenche o painel da NVIDIA ou da AMD em três modos (Competitivo, Equilibrado e Qualidade). Mostra cada valor atual e o novo antes de mudar.
-- **Raio-X do PC:** acha problemas de cabo, encaixe, BIOS, memória e disco que derrubam o FPS.
-- **Energia:** troca o plano do Windows e impede placa, USB e disco de economizar energia.
-- **Avançado:** serviços, programas que abrem com o Windows e recursos que rodam em segundo plano. O que já está feito no PC aparece marcado.
-- **Desfazer:** guarda como estava antes de cada mudança e volta uma ou todas.
-- **Atualizações:** baixa a versão nova do GitHub, confere o arquivo e troca sozinho.
-- **Medir:** mostra quais programas estão pesando agora e deixa fechar por ali.
+### Reconhece a sua placa
 
-A lista completa, com o motivo de cada escolha, está em [docs/ajustes.md](docs/ajustes.md).
+GeForce ou Radeon, o programa identifica sozinho e abre os ajustes certos para ela. Na mesma tela aparecem driver, monitor, processador, memória e tipo de RAM.
+
+![O mesmo programa com uma Radeon RX 7800 XT](docs/img/radeon.png)
+
+Você só escolhe como joga:
+
+| Modo | Para quem |
+| --- | --- |
+| **Competitivo** | Mira e reação primeiro. Menor atraso e mais FPS, com um pouco menos de nitidez. |
+| **Equilibrado** | Quase tudo. Jogo fluido sem mexer na imagem. |
+| **Qualidade** | Jogos de história. Texturas mais nítidas. |
+
+### Preenche o painel da placa por você
+
+DLSS, FSR, latência baixa, V-Sync, limite de quadros, filtragem de textura, cache de sombras e mais. Cada linha explica o motivo e mostra o valor atual e o novo **antes** de mudar.
+
+![Lista de ajustes da NVIDIA com valor atual e novo](docs/img/ajustes.png)
+
+### Acerta o Windows
+
+Muita gente joga com um monitor de 165 Hz preso em 60 Hz sem saber. O Destrava encontra isso e também cuida do Modo de Jogo, da gravação em segundo plano e do agendamento de GPU.
+
+![Ajustes do Windows, com o monitor passando de 60 para 165 Hz](docs/img/windows.png)
+
+Se a imagem não voltar depois de trocar a frequência, ele desfaz sozinho em 15 segundos.
+
+### Faz um raio-X do PC
+
+Tem problema que programa nenhum resolve: cabo ligado na placa-mãe, placa mal encaixada, Resizable BAR desligado, memória lenta, disco cheio. O raio-X mostra o que está certo e diz como corrigir o resto.
+
+![Raio-X do PC apontando o Resizable BAR desligado](docs/img/raio-x.png)
+
+### Troca o plano de energia
+
+Equilibrado, Alto desempenho ou Desempenho máximo, que o Windows costuma esconder. O programa indica o melhor para o seu processador.
+
+![Aba Energia com os três planos](docs/img/energia.png)
+
+### Mostra quem está pesando
+
+Fechar um programa pesado costuma render mais que qualquer ajuste. Meça e feche ali mesmo.
+
+![Programas que mais usam o processador](docs/img/pesando.png)
+
+### Desliga o que você não usa
+
+Serviços, programas que abrem com o Windows, widgets, Copilot, telemetria e outros. O que você já fez no PC aparece marcado, mesmo que tenha sido por outro caminho.
+
+![Aba Avançado](docs/img/avancado.png)
+
+### Desfaz
+
+Tudo é guardado antes de mudar. Volte uma coisa só ou todas.
+
+![Aba Desfazer](docs/img/desfazer.png)
+
+### Fala 6 idiomas
+
+Português do Brasil, inglês, espanhol, francês, alemão e italiano. O programa abre em português; o seletor fica no canto de cima.
+
+![O programa em seis idiomas](docs/img/idiomas.png)
+
+### Atualiza sozinho
+
+Quando sai uma versão nova aqui, o programa encontra ao abrir, baixa, confere o arquivo e troca. Dá para desligar.
+
+## Como usar
+
+1. [Baixe o `Destrava.exe`](../../releases/latest/download/Destrava.exe) e dê dois cliques.
+2. O Windows pede permissão de administrador, porque o programa muda serviços e opções do sistema.
+3. Escolha como você joga, confira a lista e clique em **Otimizar agora**.
+
+**O Windows avisou que o programa não é conhecido?** Isso acontece porque o `.exe` ainda não tem assinatura digital. Clique em **Mais informações** e depois em **Executar assim mesmo**. O código está todo aqui, o `.exe` é gerado pelo próprio GitHub e o `SHA256.txt` de cada versão serve para conferir o download.
 
 ## O que ele não faz
 
-Não faz overclock, não troca o driver, não altera arquivos de jogos e não desliga Defender, firewall nem Windows Update. Se houver Vanguard, FACEIT ou EA Javelin instalado, ele não deixa desligar a Integridade de Memória.
+- Não faz overclock nem mexe em voltagem.
+- Não troca o seu driver.
+- Não altera arquivos de jogos.
+- Não desliga o Defender, o firewall nem o Windows Update.
+- Não promete número de FPS. Quem estava com algo errado sente bastante; quem já tinha tudo certo vai notar pouco.
+
+Se houver Vanguard, FACEIT ou EA Javelin instalado, ele não deixa desligar a Integridade de Memória, que esses anti-cheats podem exigir. A lista completa, com o motivo de cada escolha, está em [docs/ajustes.md](docs/ajustes.md).
 
 ## Situação dos testes
 
@@ -37,7 +103,7 @@ Não faz overclock, não troca o driver, não altera arquivos de jogos e não de
 | Registro, serviços, inicialização e desfazer | Testes automáticos |
 | Ajustes da NVIDIA e da Radeon | Drivers simulados, feitos com os cabeçalhos oficiais da NVAPI e da ADLX |
 | GeForce RTX 4070 | V-Sync, limite de FPS e filtragem de textura confirmados na versão 1.0.0 |
-| Radeon de verdade | Ainda não. Conte o resultado nas *issues* |
+| Energia, raio-X e Radeon | Só em simulador. Conte o resultado nas [issues](../../issues) |
 
 ## Atualizar a cada driver
 
@@ -47,9 +113,19 @@ Só um arquivo muda: [`perfis/perfis.json`](perfis/perfis.json). O passo a passo
 
 O programa não coleta nem envia dados. Ele só acessa o GitHub, para buscar os perfis e a versão nova, e abre o site do Nerd Raiz quando você clica no banner. Cada `.exe` publicado é gerado pelo próprio GitHub a partir deste código, e qualquer pessoa pode conferir.
 
+## Traduzir
+
+Os textos ficam em [`ui/idiomas`](ui/idiomas), um arquivo por idioma. O português é o original. Achou uma tradução estranha? Corrija o arquivo e envie um *pull request*; `python3 ferramentas/textos.py` confere se falta algo.
+
 ## Compilar
 
-No Linux, com Go e `gcc-mingw-w64-x86-64`: `./compilar.sh 1.0.0`. No GitHub, crie uma *tag* `v1.0.0` e a versão é publicada sozinha.
+No Linux, com Go e `gcc-mingw-w64-x86-64`: `./compilar.sh 1.3.0`. No GitHub, crie uma *tag* `v1.0.0` e a versão é publicada sozinha.
+
+## Quem faz
+
+<a href="https://nerdraiz.com.br"><img src="docs/img/nerd-raiz.png" alt="Nerd Raiz" width="210"></a>
+
+O Destrava é um projeto do [Nerd Raiz](https://nerdraiz.com.br): games, filmes, séries, esports e promoções.
 
 ## Licença
 

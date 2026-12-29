@@ -3,7 +3,9 @@
 package main
 
 import (
+	"bytes"
 	"encoding/base64"
+	"encoding/json"
 	"log"
 	"os"
 	"strings"
@@ -25,6 +27,23 @@ func main() {
 		}
 		h = strings.ReplaceAll(h, a, "data:"+tipo+";base64,"+base64.StdEncoding.EncodeToString(d))
 	}
+	var l bytes.Buffer
+	l.WriteString("{")
+	for i, id := range []string{"en", "es", "fr", "de", "it"} {
+		d, err := os.ReadFile("ui/idiomas/" + id + ".json")
+		if err != nil {
+			log.Fatal(err)
+		}
+		if i > 0 {
+			l.WriteString(",")
+		}
+		l.WriteString(id + ":")
+		if err := json.Compact(&l, bytes.ReplaceAll(d, []byte("</"), []byte("<\\/"))); err != nil {
+			log.Fatalf("%s.json: %v", id, err)
+		}
+	}
+	l.WriteString("}")
+	h = strings.Replace(h, "/*IDIOMAS*/{}", l.String(), 1)
 	if len(h) > 1<<21-1024 {
 		log.Fatal("interface maior que o limite de 2 MB do WebView2")
 	}

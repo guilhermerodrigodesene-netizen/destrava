@@ -100,7 +100,7 @@ func Planos(s Sistema) ([]Plano, string) {
 	melhor := "alto"
 	switch {
 	case x3dDuplo.MatchString(s.CPU):
-		melhor, motivo = "equilibrado", "Seu "+s.CPU+" precisa do Equilibrado: é ele que manda o jogo para os núcleos com mais cache."
+		melhor, motivo = "equilibrado", fmt.Sprintf("Seu %s precisa do Equilibrado: é ele que manda o jogo para os núcleos com mais cache.", s.CPU)
 	case s.Notebook:
 		melhor, motivo = "equilibrado", "Em notebook, o Equilibrado evita calor à toa. O Alto desempenho só compensa na tomada e com boa ventilação."
 	}

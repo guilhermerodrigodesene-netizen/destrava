@@ -3,6 +3,7 @@
 package motor
 
 import (
+	"fmt"
 	"strings"
 	"unsafe"
 
@@ -71,7 +72,7 @@ func Avancados(s Sistema) []*Ajuste {
 	vbs.Aviso = "Deixa o PC menos protegido. Valorant, LoL, FACEIT e jogos da EA podem exigir que ela fique ligada."
 	vbs.Travado = func() string {
 		if l := AntiCheats(); len(l) > 0 {
-			return "Bloqueado: você tem " + strings.Join(l, " e ") + ", que pode exigir essa proteção ligada."
+			return fmt.Sprintf("Bloqueado: você tem %s, que pode exigir essa proteção ligada.", strings.Join(l, ", "))
 		}
 		return ""
 	}

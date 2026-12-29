@@ -10,3 +10,5 @@
 O programa recusa chaves e valores que não estejam na lista de `perfis/perfis.go`. Para criar um ajuste que ainda não existe, é preciso mudar o código e lançar uma versão nova do `.exe`.
 
 O banner do Nerd Raiz também está nesse arquivo: dá para trocar o texto, o botão e o link. O link só pode apontar para `nerdraiz.com.br`.
+
+Ao criar um texto novo no aviso, acrescente a tradução em `ui/idiomas/*.json`. Sem ela, o aviso aparece em português.

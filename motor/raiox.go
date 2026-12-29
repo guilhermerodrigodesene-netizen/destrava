@@ -148,7 +148,7 @@ func RaioX(s Sistema) []Exame {
 	if p := s.Placa; p != nil && !s.Notebook && (p.Marca == "nvidia" || p.Marca == "amd") {
 		if id := placaDaTela(); strings.Contains(strings.ToUpper(id), "VEN_") {
 			add(marcaDe(id) == p.Marca, "Cabo do monitor", map[bool]string{true: "O monitor está ligado na placa de vídeo certa.", false: "O monitor principal parece ligado no vídeo da placa-mãe."}[marcaDe(id) == p.Marca],
-				"Passe o cabo para uma das saídas da "+p.Nome+". Ligado na placa-mãe, o jogo perde muito FPS.")
+				fmt.Sprintf("Passe o cabo para uma das saídas da %s. Ligado na placa-mãe, o jogo perde muito FPS.", p.Nome))
 		}
 		if p.Marca == "nvidia" {
 			if d, ok := lerNVML(); ok {

@@ -246,7 +246,7 @@ func (nada) Igual(_, _ Estado) bool { return true }
 func AjusteDoInicio(id string) *Ajuste {
 	for _, p := range ProgramasNoInicio() {
 		if p.ID == id && !p.Travado {
-			return &Ajuste{ID: p.ID, Titulo: p.Nome + " não abre com o Windows", Itens: []Item{p.item}}
+			return &Ajuste{ID: p.ID, Titulo: fmt.Sprintf("%s não abre com o Windows", p.Nome), Itens: []Item{p.item}}
 		}
 	}
 	return nil

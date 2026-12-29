@@ -15,9 +15,10 @@ jobs:
         with: {go-version: stable, cache: false}
       - run: sudo apt-get update && sudo apt-get install -y gcc-mingw-w64-x86-64
       - run: go test ./perfis
+      - run: python3 ferramentas/textos.py
       - name: Gerar o programa
         run: |
-          v=1.2.0
+          v=1.3.0
           case "$GITHUB_REF" in refs/tags/v*) v="${GITHUB_REF#refs/tags/v}";; esac
           ./compilar.sh "$v"
           GOOS=windows go build -tags teste -o teste.exe .

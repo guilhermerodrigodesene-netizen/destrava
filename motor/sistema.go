@@ -160,9 +160,9 @@ func AntiCheats() []string {
 		nome     string
 		servicos []string
 	}{
-		{"Riot Vanguard (Valorant e LoL)", []string{"vgc", "vgk"}},
+		{"Riot Vanguard (Valorant, LoL)", []string{"vgc", "vgk"}},
 		{"FACEIT", []string{"FACEITService", "FACEIT"}},
-		{"EA Javelin (Battlefield e EA FC)", []string{"EAAntiCheatService", "EAAntiCheat"}},
+		{"EA Javelin (Battlefield, EA FC)", []string{"EAAntiCheatService", "EAAntiCheat"}},
 	} {
 		for _, s := range a.servicos {
 			if existeServico(s) {

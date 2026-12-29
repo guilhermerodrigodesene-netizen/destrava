@@ -62,14 +62,14 @@ func main() {
 		time.Sleep(250 * time.Millisecond)
 	}
 	if !webview2Instalado() {
-		if caixa("Falta um componente gratuito da Microsoft, o WebView2, que desenha a janela do programa.\n\nQuer baixar agora do site da Microsoft? Depois de instalar, abra o Destrava de novo.", windows.MB_YESNO|windows.MB_ICONINFORMATION) == 6 {
+		if caixa("Falta um componente gratuito da Microsoft, o WebView2, que desenha a janela do programa.\n\nQuer baixar agora do site da Microsoft? Depois de instalar, abra o Destrava de novo.\n\n----\nA free Microsoft component, WebView2, is missing. Download it now, then open Destrava again?", windows.MB_YESNO|windows.MB_ICONINFORMATION) == 6 {
 			_ = abrirNoNavegador("https://go.microsoft.com/fwlink/p/?LinkId=2124703")
 		}
 		return
 	}
 	api, err := NovaAPI()
 	if err != nil {
-		caixa("O Destrava não conseguiu abrir.\n\n"+err.Error(), windows.MB_ICONERROR)
+		caixa("O Destrava não conseguiu abrir.\nDestrava could not start.\n\n"+err.Error(), windows.MB_ICONERROR)
 		return
 	}
 	os.Setenv("WEBVIEW2_DEFAULT_BACKGROUND_COLOR", "FF0B0F24")
@@ -94,7 +94,7 @@ func main() {
 		},
 	})
 	if w == nil {
-		caixa("O Destrava não conseguiu abrir a janela. Reinstale o WebView2 da Microsoft e tente de novo.", windows.MB_ICONERROR)
+		caixa("O Destrava não conseguiu abrir a janela. Reinstale o WebView2 da Microsoft e tente de novo.\n\nDestrava could not open its window. Reinstall Microsoft WebView2 and try again.", windows.MB_ICONERROR)
 		return
 	}
 	defer w.Destroy()

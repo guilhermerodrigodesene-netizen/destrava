@@ -29,6 +29,7 @@ var (
 type config struct {
 	Modo   string `json:"modo"`
 	VRR    bool   `json:"vrr"`
+	Idioma string `json:"idioma,omitempty"` // vazio é português do Brasil
 	Manual bool   `json:"manual,omitempty"` // não atualizar sozinho
 }
 
@@ -226,6 +227,13 @@ func (a *API) Chamar(metodo string, dados []byte) (any, error) {
 			return nil, a.copia.Reverter(x)
 		}
 		return nil, a.copia.Aplicar(x)
+	case "idioma":
+		if _, ok := paginasDeDrivers[e.ID]; !ok {
+			return nil, errors.New("idioma desconhecido")
+		}
+		a.cfg.Idioma = e.ID
+		a.salvarConfig()
+		return nil, nil
 	case "automatico":
 		a.cfg.Manual = !e.Ligar
 		a.salvarConfig()
@@ -257,7 +265,7 @@ func (a *API) Chamar(metodo string, dados []byte) (any, error) {
 
 func (a *API) inicio() any {
 	r := map[string]any{
-		"versao": Versao, "perfis": a.perfil.Versao, "sistema": a.sis, "modo": a.cfg.Modo, "vrr": a.cfg.VRR,
+		"versao": Versao, "perfis": a.perfil.Versao, "sistema": a.sis, "modo": a.cfg.Modo, "vrr": a.cfg.VRR, "idioma": a.cfg.Idioma,
 		"banner": a.perfil.Banner, "nova": a.nova, "instalada": a.instalada, "automatico": !a.cfg.Manual, "antiCheats": motor.AntiCheats(),
 	}
 	if p := a.sis.Placa; p != nil {
@@ -377,13 +385,23 @@ func (a *API) atualizar() any {
 	return map[string]bool{"mudou": mudou, "semResposta": err != nil}
 }
 
+// Página de drivers de cada marca, por idioma do programa.
+var paginasDeDrivers = map[string][2]string{
+	"pt": {"pt-br", "pt"}, "en": {"en-us", "en"}, "es": {"es-es", "es"},
+	"fr": {"fr-fr", "fr"}, "de": {"de-de", "de"}, "it": {"it-it", "en"},
+}
+
 func (a *API) abrir(nome string) error {
 	a.mu.Lock()
+	pag, ok := paginasDeDrivers[a.cfg.Idioma]
+	if !ok {
+		pag = paginasDeDrivers["pt"]
+	}
 	links := map[string]string{
 		"banner":     a.perfil.Banner.Link,
 		"limpeza":    "ms-settings:storagesense",
-		"drv-nvidia": "https://www.nvidia.com/pt-br/drivers/",
-		"drv-amd":    "https://www.amd.com/pt/support/download/drivers.html",
+		"drv-nvidia": "https://www.nvidia.com/" + pag[0] + "/drivers/",
+		"drv-amd":    "https://www.amd.com/" + pag[1] + "/support/download/drivers.html",
 	}
 	a.mu.Unlock()
 	l := links[nome]
