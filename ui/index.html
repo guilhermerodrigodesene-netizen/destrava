@@ -74,6 +74,7 @@ h2{font-size:20px;line-height:1.2;margin:30px 0 12px}
 .modo[data-modo=competitivo]{--c:var(--laranja)}.modo[data-modo=qualidade]{--c:var(--rosa)}
 .modo strong{font:400 21px/1.15 Russo,Sora,sans-serif;display:block;color:var(--c);transition:color .2s}
 .modo span{display:block;color:var(--nevoa);font-size:13px;margin-top:6px;line-height:1.45;transition:color .2s}
+.modo[aria-checked=true] span{font-weight:600}
 .modo:hover{background:var(--alto)}
 .modo[aria-checked=true]{background:var(--c);color:#0b0f24}
 .modo[aria-checked=true] strong,.modo[aria-checked=true] span{color:#0b0f24}
@@ -273,9 +274,11 @@ async function comecar(){
   const f=[];
   if(p&&p.driver)f.push(['Driver',p.driver]);
   if(m)f.push(['Monitor',`${m.largura} × ${m.altura}, ${m.hz} Hz`+(m.hzMax>m.hz?`, mas chega a ${m.hzMax}`:'')]);
-  if(s.cpu)f.push(['Processador',s.cpu.replace(/\((R|TM)\)/g,'').replace(/ (CPU )?@.*/,'').replace(/ \d+-Core Processor/,'')]);
-  const r=s.memoria||{};if(s.ramGb)f.push(['Memória RAM',s.ramGb+' GB'+(r.tipo?' '+r.tipo:'')+(r.mhz?` a ${r.mhz} MHz`:'')]);
   f.push(['Sistema',s.windows+(s.notebook?', notebook':'')]);
+  if(s.cpu)f.push(['Processador',s.cpu.replace(/\((R|TM)\)/g,'').replace(/ (CPU )?@.*/,'').replace(/ \d+-Core Processor/,'')]);
+  const r=s.memoria||{};
+  if(s.ramGb)f.push(['Memória RAM',s.ramGb+' GB'+(r.pentes>1?` (${r.pentes} pentes)`:'')]);
+  if(r.tipo)f.push(['Tipo de RAM',r.tipo+(r.mhz?` a ${r.mhz} MHz`:'')]);
   $('#ficha').replaceChildren(...f.flatMap(([a,b])=>[el('dt',{},a),el('dd',{},b)]));
   const b=est.banner;$('#banner p').textContent=b.texto;$('#banner span').textContent=b.botao;
   const amd=p&&p.marca==='amd',hz=m&&m.hzMax;
