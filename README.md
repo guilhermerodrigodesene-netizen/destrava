@@ -26,7 +26,7 @@ Você só escolhe como joga:
 
 ### Preenche o painel da placa por você
 
-DLSS, FSR, latência baixa, V-Sync, limite de quadros, filtragem de textura, cache de sombras e mais. Cada linha explica o motivo e mostra o valor atual e o novo **antes** de mudar.
+DLSS, FSR, latência baixa, V-Sync, limite de quadros, filtragem de textura, cache do criador de sombras e mais. Cada linha explica o motivo e mostra o valor atual e o novo **antes** de mudar.
 
 ![Lista de ajustes da NVIDIA com valor atual e novo](docs/img/ajustes.png)
 
